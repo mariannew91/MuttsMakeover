@@ -17,6 +17,9 @@ const accountPageLoggedOut = document.getElementById('logged-out');
 const accountDetails = document.getElementById('account-details');
 const signUpForm = document.getElementById('signup-form');
 const bookingPage = document.getElementById('booking-body');
+const stepThree = document.getElementById('step-three-title');
+const userBookingList = document.getElementById('booking-list');
+let userType = '';
 
 document.addEventListener('DOMContentLoaded', () => {
     checkLoginStatus();
@@ -70,16 +73,19 @@ if (loginBtn && loginCloseBtn && loginSubmitBtn) {
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
-
+            localStorage.setItem('userType', 'demo');
+            localStorage.removeItem('userProfile');
             localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('demoBookings', JSON.stringify(defaultUser.bookings));
             checkLoginStatus();
             loginPopup.style.display = 'none';
             blurOverlay.style.display = 'none';
             loginEmail.value = '';
             loginPassword.value = '';
             if (accountPage) {
-                accountPage.style.display = 'block';
+                accountPage.style.display = 'flex';
                 accountPageLoggedOut.style.display = 'none';
+                renderAccountPage();
             }
         });
     };
@@ -121,21 +127,34 @@ const defaultUser = {
     dogName: "Buddy",
     dogBreed: "Golden Retriever",
     bookings: [
-        { service: "Nail Trim", date: "Friday 19th December at 2:00 PM"},
-        { service: "Full Groom", date: "Thursday 3rd January at 10:00 AM"}
+        {
+            serviceTitle: "Nail trimming",
+            image: "./resources/images/nails.png",
+            dateLabel: "Friday 19th Dec",
+            timeLabel: "14:00",
+            duration: 10
+        },
+        {
+            serviceTitle: "Full groom",
+            image: "./resources/images/groom.png",
+            dateLabel: "Thursday 3rd Jan",
+            timeLabel: "10:00",
+            duration: 90
+        }
     ]
 };
 
-if (accountPage) {
-    checkLoginStatus();
-    if (localStorage.getItem('isLoggedIn') === 'true') {
-        accountPage.style.display = 'flex';
-        accountPageLoggedOut.style.display = 'none';
-        renderAccountPage();
-    } else {
-        accountPage.style.display = 'none';
-        accountPageLoggedOut.style.display = 'block';
-    };
+function getDemoBookings() {
+    const rawDemo = localStorage.getItem('demoBookings');
+    if (!rawDemo) {
+        return [...defaultUser.bookings];
+    }
+    try {
+        const parsed = JSON.parse(rawDemo);
+        return Array.isArray(parsed) ? parsed : [...defaultUser.bookings];
+    } catch (err) {
+        return [...defaultUser.bookings];
+    }
 };
 
 // Sign up page //
@@ -156,7 +175,8 @@ if (signUpForm) {
             dogName: userDogName,
             dogBreed: userDogBreed
         };
-
+        localStorage.setItem('userType', 'custom');
+        localStorage.setItem('pendingBooking', JSON.stringify([]));
         localStorage.setItem('userProfile', JSON.stringify(newUser));
         localStorage.setItem('isLoggedIn', 'true');
         window.location.href = 'account.html';
@@ -165,27 +185,126 @@ if (signUpForm) {
 
 // Account Page //
 
-function renderAccountPage() {
+if (accountPage) {
 
-    if (!localStorage.getItem('userProfile')) {
-        accountDetails.innerHTML = `
-            <h2>Account Details</h2>
-            <p>Name: ${defaultUser.name}</p>
-            <p>Dog's Name: ${defaultUser.dogName}</p>
-            <p>Dog's Breed: ${defaultUser.dogBreed}</p>
-            <p>Email: ${defaultUser.email}</p>
-        `
+    checkLoginStatus();
+    if (localStorage.getItem('isLoggedIn') === 'true') {
+        accountPage.style.display = 'flex';
+        accountPageLoggedOut.style.display = 'none';
+        renderAccountPage();
     } else {
-        const savedUser = JSON.parse(localStorage.getItem('userProfile'));
-        accountDetails.innerHTML = `
-            <h2>Account Details</h2>
-            <p>Name: ${savedUser.name}</p>
-            <p>Dog's Name: ${savedUser.dogName}</p>
-            <p>Dog's Breed: ${savedUser.dogBreed}</p>
-            <p>Email: ${savedUser.email}</p>
-        `
+        accountPage.style.display = 'none';
+        accountPageLoggedOut.style.display = 'block';
     };
+
+    function renderAccountPage() {
+
+        if (!localStorage.getItem('userProfile')) {
+            accountDetails.innerHTML = `
+                <h2>Account Details</h2>
+                <p>Name: ${defaultUser.name}</p>
+                <p>Dog's Name: ${defaultUser.dogName}</p>
+                <p>Dog's Breed: ${defaultUser.dogBreed}</p>
+                <p>Email: ${defaultUser.email}</p>
+            `
+            renderUserBookings();
+            
+        } else {
+            const savedUser = JSON.parse(localStorage.getItem('userProfile'));
+            accountDetails.innerHTML = `
+                <h2>Account Details</h2>
+                <p>Name: ${savedUser.name}</p>
+                <p>Dog's Name: ${savedUser.dogName}</p>
+                <p>Dog's Breed: ${savedUser.dogBreed}</p>
+                <p>Email: ${savedUser.email}</p>
+            `
+            renderUserBookings();
+        };
+    };
+
+    function renderUserBookings() {
+        if (userBookingList !== null) {
+            userBookingList.innerHTML = '';
+            const userType = localStorage.getItem('userType');
+
+            if (userType === 'demo') {
+                const demoBookings = getDemoBookings();
+                if (demoBookings.length === 0) {
+                    userBookingList.innerHTML = `
+                    <div id="no-bookings">
+                        <p>You have nothing booked yet!</p>
+                        <a href="bookings.html">Click here to book</a>
+                    </div>`;
+                } else {
+                    demoBookings.forEach((booking, index) => {
+                        userBookingList.innerHTML += `
+                        <div class='user-booking-card'>
+                            <h3>${booking.serviceTitle}</h3>
+                            <div class="card-details">
+                                <img src="${booking.image}" alt="${booking.serviceTitle}">
+                                <div class="booking-info">
+                                    <p>${booking.dateLabel}</p>
+                                    <p>${booking.timeLabel}</p>
+                                    <p>${booking.duration} mins</p>
+                                </div>
+                            </div>
+                            <button class="cancel-booking" data-index="${index}">Cancel booking</button>
+                        </div>`;
+                    });
+                }
+            } else if (userType === 'custom') {
+                const pendingBookings = getPendingBookings();
+                if (pendingBookings.length === 0) {
+                    userBookingList.innerHTML = `
+                    <div id="no-bookings">
+                        <p>You have nothing booked yet!</p>
+                        <a href="bookings.html">Click here to book</a>
+                    </div>`;
+                } else {
+                    pendingBookings.forEach((b, index) => {
+                        userBookingList.innerHTML += `
+                        <div class='user-booking-card'>
+                            <h3>${b.serviceTitle}</h3>
+                            <div class="card-details">
+                                <img src="${b.image}" alt="${b.serviceTitle}">
+                                <div class="booking-info">
+                                    <p>${b.dateLabel}</p>
+                                    <p>${b.timeLabel}</p>
+                                    <p>${b.duration} mins</p>
+                                </div>
+                            </div>
+                            <button class="cancel-booking" data-index="${index}">Cancel booking</button>
+                        </div>`;
+                    });
+                }
+            }
+        }
+    }
+    
+    if (userBookingList !== null) {
+        userBookingList.addEventListener('click', (e) => {
+            const cancelBtn = e.target.closest('.cancel-booking');
+            if (!cancelBtn) return;
+
+            const buttonIndex = Number(cancelBtn.dataset.index);
+            const userType = localStorage.getItem('userType');
+
+            if (userType === 'demo') {
+                const currentDemoBookings = getDemoBookings();
+                currentDemoBookings.splice(buttonIndex, 1);
+                localStorage.setItem('demoBookings', JSON.stringify(currentDemoBookings));
+                renderUserBookings();
+            } else if (userType === 'custom') {
+                const currentBookings = getPendingBookings();
+                currentBookings.splice(buttonIndex, 1);
+                localStorage.setItem('pendingBooking', JSON.stringify(currentBookings));
+                renderUserBookings();
+            }
+        });
+    }
+
 };
+
 
 // Booking Page //
 
@@ -324,13 +443,13 @@ if (bookingPage) {
     const dateSelect = document.getElementById('date-select');
 
     serviceCard.addEventListener('click', (e) => {
-        selectedService = clickedCard.classList.contains('selected') ? clickedCard : null;
         const clickedCard = e.target.closest('.service-card');
         if (!clickedCard) return;
         serviceCard.querySelectorAll('.service-card').forEach((s) => {
             if (s !== clickedCard) s.classList.remove('selected');
         });
         clickedCard.classList.toggle('selected');
+        selectedService = clickedCard.classList.contains('selected') ? clickedCard : null;
         serviceTimeOptions.style.display = 'none';
         if (clickedCard.classList.contains('selected')) {
             serviceDateOptions.style.display = 'block';
@@ -394,15 +513,34 @@ if (bookingPage) {
         selectedDuration = duration;
         selectedDayOffset = dayOffset;
         timeSelect.innerHTML = '';
+
+        const allBookings = [...existingBookings, ...getPendingBookings()];
         const freeTimeSlots = getFreeTimes(duration, dayOffset);
-        freeTimeSlots.forEach((slotMinutes) => {
-            const hours = String(Math.floor(slotMinutes / 60));
-            const minutes = String(slotMinutes % 60);
-            const formattedHours = hours.padStart(2, '0');
-            const formattedMinutes = minutes.padStart(2, '0');
-            const formattedTime = `${formattedHours}:${formattedMinutes}`;
-            timeSelect.innerHTML += `<button data-time="${slotMinutes}">${formattedTime}</button>`
+        const availableTimeSlots = freeTimeSlots.filter((slotMinutes) => {
+            const hasConflict = allBookings.some((booking) => {
+                if (booking.dayOffset === dayOffset && slotMinutes < booking.end && booking.start < slotMinutes + duration) {
+                    return true;
+                }
+                return false;
+            });
+            return !hasConflict;
         });
+
+        if (availableTimeSlots.length === 0) {
+            stepThree.style.display = 'none';
+            timeSelect.innerHTML = `<div id="no-slots"><h1>No available times.</h1>
+            <p>Try another day.</p></div>`;
+        } else {
+            stepThree.style.display = 'block';
+            availableTimeSlots.forEach((slotMinutes) => {
+                const hours = String(Math.floor(slotMinutes / 60));
+                const minutes = String(slotMinutes % 60);
+                const formattedHours = hours.padStart(2, '0');
+                const formattedMinutes = minutes.padStart(2, '0');
+                const formattedTime = `${formattedHours}:${formattedMinutes}`;
+                timeSelect.innerHTML += `<button data-time="${slotMinutes}">${formattedTime}</button>`;
+            });
+        }
     };
 
     timeSelect.addEventListener('click', (event) => {
@@ -491,14 +629,27 @@ if (bookingPage) {
             }, 120);
         });
         confirmBtn.addEventListener('click', (e) => {
+            if (!selectedService) return;
+            const selectedTimeBtn = document.querySelector('#time-select button[data-time].selected');
             const bookingToSave = {
                 ...pendingBooking,
                 serviceTitle: selectedService.querySelector('.service-name').textContent,
                 price: selectedService.querySelector('.price').textContent,
                 image: selectedService.querySelector('img').src,
-                dateLabel: `${weekday} ${dayNum}${suffix} ${month}`
+                dateLabel: `${weekday} ${dayNum}${suffix} ${month}`,
+                timeLabel: selectedTimeBtn.textContent.trim(),
+                duration: selectedDuration
             }
-            localStorage.setItem('pendingBooking', JSON.stringify(bookingToSave));
+            let savedBookings = [];
+            if (localStorage.getItem('pendingBooking') !== null) {
+                const parsed = JSON.parse(localStorage.getItem('pendingBooking'));
+                savedBookings = Array.isArray(parsed) ? parsed : [];
+            };
+            savedBookings.push(bookingToSave);
+            localStorage.setItem('pendingBooking', JSON.stringify(savedBookings));
+            if (selectedDuration !== null && selectedDayOffset !== null) {
+                renderServiceTimes(selectedDuration, selectedDayOffset);
+            }
             resetBookingsBtn.style.display = 'block';
             summary.innerHTML = `<div id="summary-card">
                 <div id="summary-top">
@@ -560,5 +711,94 @@ if (bookingPage) {
 
 };
 
-const savedRaw = localStorage.getItem('confirmedBooking');
-const savedBooking = savedRaw ? JSON.parse(savedRaw) : null;
+function getPendingBookings() {
+    const rawPending = localStorage.getItem('pendingBooking');
+    if (rawPending === null) {
+        return [];
+    }
+    let parsed = null;
+    try {
+        parsed = JSON.parse(rawPending);
+    } catch (err) {
+        return [];
+    }
+    if (Array.isArray(parsed)) {
+        return parsed.filter((item) => item !== null && typeof item === 'object');
+    }
+    if (parsed !== null && typeof parsed === 'object') {
+        return [parsed];
+    }
+    return [];
+};
+
+// Home Page //
+
+const homePage = document.getElementById('home-body');
+const track = document.getElementById('quotes-track');
+const nextQuoteBtn = document.getElementById('next-quote');
+const prevQuoteBtn = document.getElementById('prev-quote');
+const card = track.querySelector('blockquote');
+const cardWidth = card.getBoundingClientRect().width;
+const gap = parseFloat(getComputedStyle(track).gap) || 0;
+let stepWidth = cardWidth + gap;
+
+if (homePage) {
+    const dotsContainer = document.getElementById('quote-dots');
+    const cards = track.querySelectorAll('blockquote');
+    let dots = [];
+
+    function updateStepWidth() {
+        const currentCardWidth = card.getBoundingClientRect().width;
+        const currentGap = parseFloat(getComputedStyle(track).gap) || 0;
+        stepWidth = currentCardWidth + currentGap;
+    }
+
+    function updateDots() {
+        const activeIndex = Math.round(track.scrollLeft / stepWidth);
+        dots.forEach((dot, index) => {
+            dot.classList.toggle('active', index === activeIndex);
+        });
+    }
+
+    function renderDots() {
+        updateStepWidth();
+        dotsContainer.innerHTML = '';
+        dots = [];
+
+        const visibleCards = Math.max(1, Math.round(track.clientWidth / stepWidth));
+        const totalDots = Math.max(1, cards.length - visibleCards + 1);
+
+        for (let index = 0; index < totalDots; index++) {
+            const dot = document.createElement('button');
+            dot.classList.add('quote-dot');
+            if (index === 0) dot.classList.add('active');
+            dotsContainer.appendChild(dot);
+            dots.push(dot);
+
+            dot.addEventListener('click', () => {
+                track.scrollTo({ left: index * stepWidth, behavior: 'smooth' });
+            });
+        }
+
+        updateDots();
+    }
+
+    renderDots();
+
+    nextQuoteBtn.addEventListener('click', (e) => {
+        track.scrollBy({ left: stepWidth, behavior: 'smooth' });
+    });
+
+    prevQuoteBtn.addEventListener('click', (e) => {
+        track.scrollBy({ left: -stepWidth, behavior: 'smooth' });
+    });
+
+    track.addEventListener('scroll', updateDots);
+
+    window.addEventListener('resize', renderDots);
+};
+
+
+
+
+
