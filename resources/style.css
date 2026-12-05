@@ -9,18 +9,22 @@
     --secondary-color: #fadbd8;
     --hover-color: #f78f8f;
     --select-color: #fec2c2;
-    --font-heading: 'Nunito', sans-serif;
-    --font-body: 'Nanum Gothic', sans-serif;
-    --text-main: #333;
+    --font-heading: 'Livvic', sans-serif;
+    --font-body: 'Livvic', sans-serif;
+    --text-main: #802E2E;
 }
 
 body {
     background: var(--main-color);
 }
 
-h1, h2 {
+h1, h2, i {
     font-family: var(--font-heading);
     color: var(--text-main);
+}
+
+h3, h4 {
+    font-weight: 600;
 }
 
 p, h3, h4, a {
@@ -28,9 +32,52 @@ p, h3, h4, a {
     color: var(--text-main);
 }
 
-a {
+a, li, button {
     text-decoration: none;
     color: var(--text-main);
+    font-weight: 400 !important;
+}
+
+button, .quote-dot, a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus:not(:focus-visible), .quote-dot:focus:not(:focus-visible) {
+    outline: none;
+}
+
+button:focus-visible, .quote-dot:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.tooltip {
+    position: relative;
+}
+
+.tooltip-text {  
+    position: absolute;
+    background-color: var(--select-color);
+    border: 1px solid var(--text-main);
+    font-size: 13px;
+    font-family: var(--font-body);
+    font-weight: 100;
+    bottom: -30px;
+    left: 0;
+    height: fit-content;
+    padding: 6px 8px;
+    color: black;
+    border-radius: 4px;
+    z-index: 2;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.tooltip:hover .tooltip-text {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.5s;
 }
 
 #logo-img {
@@ -39,11 +86,36 @@ a {
     position: absolute;
 }
 
+#home-logo-img {
+    width: clamp(80px, 20vw, 150px);
+    max-height: 500px;
+}
 
 header {
     display: flex;
     flex-direction: row;
     width: 100%;
+}
+
+#home-header-text {
+    margin-left: 0;
+    display: flex;
+    flex-direction: row;
+    font-family: var(--font-heading);
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+} 
+
+#home-header-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+#home-header-nav a {
+    font-weight: 500 !important;
 }
 
 #header-text {
@@ -58,10 +130,10 @@ header {
     margin-left: clamp(30px, 20vw, 250px)
 }
 
-header ul {
+header ul, #home-header-text ul {
     display: flex;
     flex-direction: row;
-    gap: clamp(5px, 5vw, 60px);
+    gap: clamp(20px, 6vw, 60px);
     list-style: none;
 }
 
@@ -69,8 +141,14 @@ header li a:hover {
     color: var(--hover-color);
 }
 
-button {
+#header-btns {
+    text-align: center;
+    display: flex;
+}
+
+button, #logged-out-btns a {
     background-color: transparent;
+    color: var(--text-main);
     border: none;
     padding: 10px 20px;
     cursor: pointer;
@@ -78,12 +156,16 @@ button {
     font-size: 1rem;
 }
 
-button:hover {
+button:hover, #header-btns .signup-btn:hover a {
     color: var(--hover-color);
 }
 
 #account-btn {
-    font-size: 1.5rem;
+    font-size: max(20px, 2vw) !important;
+}
+
+#account-btn .tooltip-text {
+    left: -40px;
 }
 
 /* Log in pop-up */
@@ -129,9 +211,10 @@ button:hover {
     height: 50px;
     position: absolute;
     right: 10px;
+    background-color: transparent;
 }
 
-#login-close:hover {
+#login-close:hover i {
     background-color: transparent;
     color: var(--hover-color);
 }
@@ -140,6 +223,10 @@ button:hover {
     display: flex;
     flex-direction: column;
     gap: 10px;
+}
+
+#login-form .tooltip-text {
+    bottom: -20px;
 }
 
 #login-form h2 {
@@ -155,12 +242,32 @@ button:hover {
 
 /* Home Page */
 
-#home-body h2, #why-choose-us {
+.page-body {
+    margin-bottom: 200px;
+}
+
+.page-body h1, #booking-logged-out h1 {
+    text-align: center;
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    margin: 20px;
+}
+
+#home-body {
+    margin-bottom: 100px !important;
+}
+
+#home-body h2 {
+    margin-top: 0;
     text-align: center;
 }
 
+#why-choose-us {
+    text-align: center;
+    padding: 40px 0;
+}
+
 #hero {
-    background-color: #fbc4d7;
+    background-color: var(--secondary-color);
 }
 
 #hero img {
@@ -170,9 +277,13 @@ button:hover {
     object-fit: cover;
     object-position: center 25%;
     flex-shrink: 0;
-    -webkit-mask-image: linear-gradient(to right, #000 60%, transparent 100%),
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%),
+                        linear-gradient(to right, transparent 0%, #000 8%),
+                        linear-gradient(to right, #000 60%, transparent 100%),
                         linear-gradient(to bottom, #000 80%, transparent 100%);
-    mask-image: linear-gradient(to right, #000 60%, transparent 100%),
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 8%),
+                linear-gradient(to right, transparent 0%, #000 8%),
+                linear-gradient(to right, #000 60%, transparent 100%),
                 linear-gradient(to bottom, #000 80%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
@@ -186,7 +297,7 @@ button:hover {
     align-items: center;
     justify-content: center;
     margin: 0 auto;
-    margin-top: 80px;
+    margin-top: 10px;
 }
 
 #hero-details > div {
@@ -207,9 +318,8 @@ button:hover {
 
 #hero-btns a {
     width: fit-content;
-    background-color: var(--secondary-color);
-    color: var(--text-main);
-    border: 2px solid #ffb7b0;
+    background-color: var(--text-main);
+    color: var(--primary-color);
     border-radius: 5px;
     padding: 10px;
     margin: 5px;
@@ -217,7 +327,7 @@ button:hover {
 
 #hero-btns a:hover {
     background-color: var(--hover-color);
-    color: #fff;
+    color: var(--text-main);
     border-color: #f78f8f;
 }
 
@@ -251,11 +361,25 @@ button:hover {
     font-size: 15px;
 }
 
+#how-it-works {
+    background-color: #FFFCF0;
+    padding: 20px 0;
+    margin-top: 40px   
+}
+
+#how-it-works h2 {
+    margin: 0;
+}
+
 #how-it-works ul {
     display: flex;
     flex-direction: row;
     gap: 20px;
+    padding: 0 20px;
+    margin-bottom: 40px;
+    margin-top: 10px;
 }
+
 #how-it-works li {
     display: flex;
     flex-direction: row;
@@ -279,8 +403,38 @@ button:hover {
     background-color: var(--hover-color);
 }
 
+#next-quote i, #prev-quote i, .left-track-btn i, .right-track-btn i {
+    font-size: 1.5rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--hover-color);
+}
+
+#quotes button i:hover, #quotes button i:hover, .right-track-btn i:hover, .left-track-btn i:hover, #summary-top i:hover {
+    color: var(--primary-color) !important;
+    background-color: var(--text-main);
+}
+
 #how-it-works li h3 {
     font-family: var(--font-heading);
+    height: 50px;
+    align-items: flex-end;
+    display: flex;
+}
+
+#how-it-works li div {
+    flex: 1;
+    height: 200px;
+}
+
+#testimonials {
+    padding: 20px 0;
 }
 
 #quotes {
@@ -341,6 +495,11 @@ blockquote i {
     margin-bottom: 50px;
 }
 
+#gallery {
+    background-color: #FFFCF0;
+    padding: 40px 20px;
+}
+
 #gallery div {
     width: 100%;
     display: flex;
@@ -361,7 +520,7 @@ blockquote i {
     flex-direction: row;
     text-align: center;
     justify-content: space-around;
-    background-color: var(--primary-color);
+    background-color: #E5D8D8;
 }
 
 #business-details section {
@@ -387,19 +546,10 @@ blockquote i {
 
 /* Services Body */
 
-.page-body {
-    margin-bottom: 200px;
-}
-
-.page-body h1 {
-    text-align: center;
-    font-size: 3rem;
-    font-family: var(--font-heading);
-}
-
 #service-list {
     margin: 0 auto;
-    max-width: 500px;
+    width: 750px;
+    max-width: 95%;
 }
 
 #services-body ul {
@@ -407,36 +557,52 @@ blockquote i {
     padding: 0 20px;
     margin: 0;
     align-content: center;
+    display: flex;
+    flex-direction: column;
+}
+
+.service-row {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    border-bottom: 2px solid var(--secondary-color);
+    gap: 20px;
+    align-items: center;
+}
+
+.service-info {
+    width: 100%;
 }
 
 #services-body li {
     font-family: var(--font-body);
     font-size: 1.2rem;
-    margin: 20px 0;
+    margin: 20px 0 0;
+}
+
+#services-body li h2 {
+    margin: 20px 0 10px;
 }
 
 #services-body li p {
     font-size: 1rem;
     margin: 5px 0 0;
-    padding-left: 20px;
-    line-height: 1.4;
-    border-top: 2px solid var(--secondary-color);
-    
+    padding-bottom: 20px;
+    line-height: 1.4; 
 }
 
-#book-btn {
-    width: 300px;
-    padding: 7px 15px;
-    background-color: var(--select-color);
-    border: 1px solid var(--hover-color);
-    border-radius: 20px;
-    font-size: 1.2rem;
-    margin: 0 auto;
+.book-now-btn {
     display: flex;
+    width: 15%;
+    min-width: 100px;
     justify-content: center;
+    padding: 10px;
+    background-color: var(--text-main);
+    color: var(--primary-color);
+    border-radius: 5px;
 }
 
-#book-btn:hover {
+.book-now-btn:hover {
     background-color: var(--hover-color);
     color: var(--text-main);
 }
@@ -456,6 +622,15 @@ blockquote i {
     gap: 10px;
     margin-top: 20px;
     width: 300px;
+}
+
+#contact-body p {
+    max-width: 300px;
+    min-width: 250px;
+    padding: 0;
+    margin: 0 auto;
+    line-height: 1.4;
+    text-align: start;
 }
 
 form label {
@@ -483,9 +658,8 @@ form textarea {
 }
 
 form button {
-    background-color: var(--secondary-color);
-    color: var(--text-main);
-    border: 1px solid #ffb7b0;
+    background-color: var(--text-main);
+    color: var(--primary-color);
     padding: 10px 20px;
     cursor: pointer;
     font-family: var(--font-body);
@@ -495,8 +669,7 @@ form button {
 
 form button:hover, #new-message:hover {
     background-color: var(--hover-color);
-    color: #fff;
-    border-color: #f78f8f;
+    color: var(--text-main);
 }
 
 #submit-done {
@@ -508,8 +681,15 @@ form button:hover, #new-message:hover {
 
 #new-message {
     margin: 0 auto;
-    background-color: var(--secondary-color);
+    margin-top: 30px;
+    background-color: var(--text-main);
+    color: var(--primary-color);
     border-radius: 5px;
+    width: 100%;
+}
+
+#new-message i {
+    color: var(--primary-color);
 }
 
 /* Account Page */
@@ -527,10 +707,47 @@ form button:hover, #new-message:hover {
 }
 
 #account-body h3 {
-    max-width: 500px;
     padding: 0 20px 20px;
     font-size: clamp(1rem, 2vw, 1.1rem);
-    margin-bottom: 0;
+    margin: 0 10px;
+    text-align: center;
+}
+
+#details-section {
+    display: flex;
+    margin: 0 20px;
+}
+
+#account-details {
+    background-color: var(--secondary-color);
+    border: 2px solid var(--hover-color);
+    padding: 0 20px 10px;
+    border-radius: 5px;
+    height: fit-content;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.details-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.details-row  i {
+    font-size: 2rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: var(--hover-color);
+}
+
+.details-row-text p:last-child {
+    font-weight: 600;
 }
 
 #booking-list {
@@ -544,15 +761,7 @@ form button:hover, #new-message:hover {
     justify-content: center;
 }
 
-#booking-list a {
-    background-color: var(--select-color);
-    border: 2px solid var(--hover-color);
-    border-radius: 20px;
-    padding: 10px 20px;
-    margin: 10px auto;
-    justify-content: center;
-    display: flex;
-}
+
 
 #booking-list a:hover, .cancel-booking:hover {
     background-color: var(--hover-color);
@@ -565,7 +774,9 @@ form button:hover, #new-message:hover {
     display: flex;
     flex-direction: column;
     width: clamp(240px, 26vw, 280px);
-    border: 1px solid var(--select-color);
+    border: 2px solid var(--select-color);
+    border-radius: 5px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .user-booking-card h3 {
@@ -590,6 +801,7 @@ form button:hover, #new-message:hover {
 .cancel-booking {
     background-color: var(--select-color);
     border: 2px solid var(--hover-color);
+    border-radius: 5px;
 }
 
 #no-bookings {
@@ -613,7 +825,7 @@ form button:hover, #new-message:hover {
     max-width: 300px;
 }
 
-#signup-body p, #contact-body p, #logged-out p {
+#signup-body p, #logged-out p, #booking-logged-out p {
     margin: 0 auto;
     max-width: 400px;
     padding: 0 20px 20px;
@@ -621,7 +833,12 @@ form button:hover, #new-message:hover {
     text-align: start;
 }
 
-#logged-out h1 {
+#booking-logged-out p {
+    text-align: center;
+    max-width: 500px !important;
+}
+
+#logged-out h1, #booking-logged-out h1 {
     margin-top: 80px;
     padding: 0 20px;
 }
@@ -634,14 +851,15 @@ form button:hover, #new-message:hover {
     margin-top: 20px;
 }
 
-#logged-out-btns button {
+#logged-out-btns button, #logged-out-btns a {
     width: 200px;
     margin: 0 auto;
     border-radius: 5px;
     background-color: var(--secondary-color);
+    text-align: center;
 }
 
-#logged-out-btns button:hover, #logged-out-btns button a:hover {
+#logged-out-btns button:hover, #logged-out-btns a:hover {
     background-color: var(--hover-color);
     color: #fff;
 }
@@ -657,16 +875,15 @@ form button:hover, #new-message:hover {
     overflow-anchor: none;
 }
 
-#booking-body h1 {
-    text-align: center;
-}
-
 #service-card-array {
     display: flex;
     flex-direction: row;
-    overflow: scroll;
+    max-width: 1000px;
     gap: 5px;
-    margin: 0 20px;
+    margin: 0 auto;
+    padding: 0 20px;
+    flex-wrap: wrap;
+    justify-content: center;
 }
 
 .service-card {
@@ -675,16 +892,17 @@ form button:hover, #new-message:hover {
     background-color: var(--primary-color);
     border: 2px solid var(--hover-color);
     border-radius: 5px;
-    width: 280px;
-    height: 280px;
+    width: clamp(150px, 24vw, 230px);
+    height: clamp(150px, 24vw, 230px);
     aspect-ratio: 1/1;
-    padding: 0 10px;
+    padding: 5px 10px;
     cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .service-card img {
-    max-height: 200px;
-    max-width: 150px;
+    max-height: clamp(100px, 24vw, 140px);
+    max-width: clamp(70px, 12vw, 110px);
     width: auto;
 }
 
@@ -695,17 +913,25 @@ form button:hover, #new-message:hover {
     flex-grow: 1;
 }
 
+.card-top h2 {
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+}
+
 .card-bottom {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 0 20px;
+    padding: 0 clamp(5px, 1vw, 20px);
     bottom: 0;
 }
 
+.card-bottom h3 {
+    font-size: clamp(14px, 2vw, 19px);
+}
+
 .card-bottom span {
-    font-size: 2rem;
+    font-size: clamp(16px, 3vw, 32px);
 }
 
 .time {
@@ -727,26 +953,50 @@ form button:hover, #new-message:hover {
     transition: opacity 0.12s ease, transform 0.12s ease;
 }
 
+#dates-track, #times-track {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+}
+
+#dates-track .tooltip, #times-track .tooltip {
+    display: flex;
+    justify-content: center;
+}
+
+#prev-dates .tooltip-text {
+    left: 10px;
+}
+
+.left-track-btn {
+    padding: 10px 0 10px 20px;
+}
+
+.right-track-btn {
+    padding: 10px 20px 10px 0;
+}
+
 #date-select {
     display: flex;
-    overflow: scroll;
+    overflow: hidden;
     gap: 5px;
-    margin: 0 60px;
+    margin: 0 10px;
 }
 
 .date-card {
     background-color: var(--primary-color);
-    border-radius: 15px;
-    padding: 10px 20px;
-    font-size: 1.3rem;
+    border-radius: 5px;
+    padding: 5px;
+    font-size: clamp(1rem, 3vw, 1.3rem);
     line-height: 1.8rem;
-    width: 100px;
+    width: clamp(50px, 11vw, 100px);
     aspect-ratio: 1 / 1;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
     color: var(--text-main);
     border: 2px solid var(--hover-color);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .date-card:hover, #time-select button {
@@ -754,14 +1004,14 @@ form button:hover, #new-message:hover {
 }
 
 .month-name {
-    font-size: 1rem;
+    font-size: clamp(0.8rem, 3vw, 1rem);
 }
 
 #time-select {
     gap: 5px;
     display: flex;
-    overflow: scroll;
-    margin: 0 60px;
+    overflow: hidden;
+    margin: 0 10px;
 }
 
 #no-slots {
@@ -776,18 +1026,52 @@ form button:hover, #new-message:hover {
 #time-select button {
     background-color: var(--primary-color);
     border: 2px solid var(--hover-color);
-    border-radius: 15px;
+    border-radius: 5px;
+    padding: clamp(5px, 1vw, 10px) clamp(5px, 2vw, 20px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 #summary {
     display: none;
     flex-direction: column;
     justify-self: center;
+    max-width: 95%;
 }
 
 #summary-top {
     display: flex;
     flex-direction: column
+}
+
+#cancel-btn {
+    padding: 0;
+}
+
+#summary-top .tooltip {
+    align-self: flex-end;
+}
+
+#summary-top h2 {
+    margin: 0 0 10px;
+}
+
+.alert p {
+    font-style: italic;
+    margin: 0;
+    font-size: 14px;
+    background-color: var(--text-main);
+    padding: 3px;
+    color: var(--primary-color);
+}
+
+.alert p:first-child {
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+}
+
+.alert p:last-child {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
 }
 
 #summary-top i {
@@ -800,21 +1084,18 @@ form button:hover, #new-message:hover {
     height: 32px;
     padding: 0;
     border-radius: 50%;
-    border: 2px solid var(--hover-color);
-}
-
-#summary-top i:hover {
-    background-color: var(--hover-color);
+    border: 2px solid var(--primary-color);
 }
 
 #summary-card {
     text-align: center;
-    background-color: var(--primary-color);
+    background-color: var(--secondary-color);
     border: 2px solid var(--hover-color);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     display: none;
     width: fit-content;
-    padding: 15px 40px;
-    border-radius: 10px;
+    padding: 10px 20px;
+    border-radius: 5px;
     margin: 0 auto;
     margin-top: 40px;
     display: flex;
@@ -826,6 +1107,8 @@ form button:hover, #new-message:hover {
     flex-direction: row;
     align-items: center;
     flex-grow: 1;
+    gap: 10px;
+    padding: 5px 10px 0;
 }
 
 #summary-img, #confirm-img {
@@ -834,17 +1117,22 @@ form button:hover, #new-message:hover {
     width: auto;
 }
 
-#confirm-booking {
+#summary-details {
+    background-color: var(--primary-color);
+    border-radius: 5px;
+}
+
+#confirm-booking, #booking-list a {
     display: block;
     margin: 40px auto;
-    background-color: var(--select-color);
+    margin-bottom: 10px;
+    background-color: var(--text-main);
+    color: var(--primary-color);
     padding: 10px 20px;
-    border-radius: 20px;
-    border: 2px solid var(--hover-color);
-    width: 400px;
-    max-width: 80%;
-    font-weight: 500;
+    border-radius: 5px;
+    min-width: 100%;
     font-size: 1.2rem;
+    text-align: center;
 }
 
 #confirm-booking:hover {
@@ -863,8 +1151,9 @@ form button:hover, #new-message:hover {
 #calender-i {
     font-size: 60px;
     align-self: center;
-    color: #ea8080;
+    color: var(--text-main);
     cursor: pointer;
+    margin-top: 10px;
 }
 
 #summary-card a:hover, #calender-i:hover {
@@ -880,12 +1169,11 @@ form button:hover, #new-message:hover {
     display: none;
     margin: 0 auto;
     margin-top: 40px;
-    background-color: var(--select-color);
-    border-radius: 20px;
-    border: 2px solid var(--hover-color);
+    background-color: var(--text-main);
+    color: var(--primary-color);
+    border-radius: 5px;
     font-size: 1.2rem;
-    font-family: var(--font-heading);
-    font-weight: 600;
+    font-family: var(--font-body);
 }
 
 #reset-bookings:hover {
@@ -919,14 +1207,111 @@ footer p {
     font-size: 0.8rem;
 }
 
+
+
+@media (hover: none) {
+
+    #time-select, #date-select {
+        overflow: scroll;
+    }
+
+    .tooltip:hover .tooltip-text {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+}
+
+
+
+@media (max-width: 960px) {
+
+    #service-card-array {
+        margin: 0;
+    }
+
+    .card-top {
+        flex-direction: column;
+        align-items: center;
+        height: 170px;
+        min-height: 100px;
+        justify-content: flex-end;
+    }
+
+    .card-top h2 {
+        margin: 0 0 5px;
+        align-items: flex-end;
+        height: 2.5rem;
+        display: flex;
+    }
+
+    .card-bottom {
+        height: 20%;
+    }
+
+    .time, .price {
+        margin: 0;
+    }
+
+    #summary-card {
+        min-width: 280px;
+    }
+
+    #summary-middle {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    #summary-middle h2 {
+        margin: 0;
+    }
+
+    #confirm-booking {
+        margin: 10px auto;
+    }
+
+}
+
 @media (max-width: 875px) {
 
     #booking-list {
         margin: 0 30px 200px;
     }
+
+    #how-it-works ul {
+        padding: 0 10px;
+        gap: 15px;
+    }
+
+    #how-it-works li {
+        gap: 15px;
+    }
+    
+    #how-it-works li i {
+        width: 50px;
+        height: 50px;
+        font-size: 2rem;
+    }
+
+    header ul, #home-header-text ul {
+        gap: clamp(5px, 4vw, 30px);
+    }
 }
 
 @media (max-width: 768px) {
+
+    body {
+        margin: 8px 0;
+    }
+
+    #home-header-text {
+        padding: 0 5px;
+    }
+
+    #logo-img {
+        left: 5px;
+    }
+
     #hero-details {
         flex-direction: column;
         text-align: center;
@@ -955,12 +1340,48 @@ footer p {
     blockquote {
         flex: 0 0 100%;
     }
+
+    .service-row {
+        flex-direction: column;
+        align-items: center;
+        width: 95%;
+        margin: 0 auto;
+        gap: 0;
+        border-bottom: none;
+    }
+
+    #service-list {
+        width: 100%;
+        max-width: 600px;
+    }
+
+    #service-info {
+        width: 100%;
+    }
+
+    .book-now-btn {
+        width: 100%;
+    }
 }
 
 @media (max-width: 760px) {
-    #header-text button {
+
+    #header-btns button {
         padding: 10px;
     }
+
+    header ul {
+        padding-left: 20px;
+    }
+
+    #details-section {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #bookings {
+    margin-top: 20px;
+}
 }
 
 @media (max-width: 600px) {
@@ -979,6 +1400,35 @@ footer p {
         max-width: 200px;
     }
 
+    #how-it-works ul {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    #how-it-works li {
+        max-width: 400px;
+        margin: 0 auto;
+        gap: 20px;
+    }
+
+    #how-it-works li div {
+        height: auto;
+    }
+
+    #how-it-works li i {
+        font-size: 2.5rem;
+        width: 80px;
+        height: 80px;
+    }
+
+    .left-track-btn {
+        padding: 10px 0 10px 5px;
+    }
+
+    .right-track-btn {
+        padding: 10px 5px 10px 0;
+    }
+
 }
 
 @media (max-width: 586px) {
@@ -986,12 +1436,16 @@ footer p {
         position: absolute;
         right: 0;
         top: 0;
-        padding-top: 10px;
+        padding: 0 10px;
         width: 150px;
     }
 
     #header-btns button {
         font-size: 0.9rem;
+    }
+
+    #home-header-text {
+        justify-content: normal;
     }
 }
 
@@ -1005,12 +1459,32 @@ footer p {
         padding: 10px 5px;
     }
 
+    .left-track-btn i, .right-track-btn i {
+        width: 30px;
+        height: 30px;
+        font-size: 1.2rem;
+    }
+
+    #date-select, #time-select {
+        margin: 0 5px;
+        gap: 2px;
+    }
+
 }
 
 @media (max-width: 500px) {
     #header-text {
         margin-left: clamp(30px, 13vw, 100px);
     }
+
+    header ul {
+        padding-left: 40px;
+    }
+
+    #home-header-text ul {
+        padding-left: 20px;
+    }
+
 }
 
 @media (max-width: 400px) {
@@ -1021,4 +1495,35 @@ footer p {
     #contact-body form input, #contact-body form textarea {
         max-width: 300px !important;
     }
+
+    header ul {
+        gap: 10px;
+        padding-left: 30px;
+    }
+
+    #header-text, #home-header-text ul {
+        font-size: 1rem;
+    }
+
+    #logo-img, #home-logo-img {
+        width: 60px;
+    }
+
+    #home-header-text ul {
+        padding-left: 10px;
+        gap: 10px;
+        align-items: flex-end;
+        height: 40px;
+        margin-bottom: 0;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    #service-card-array {
+        padding: 0;
+        gap: 3px;
+    }
+
 }

@@ -4,7 +4,7 @@ const contactPage = document.getElementById('contact-body');
 const newMessageBtn = document.getElementById('new-message');
 const loginBtn = document.querySelectorAll('.login-btn');
 const logoutBtn = document.getElementById('logout-btn');
-const signupBtn = document.getElementById('signup-btn');
+const signupBtn = document.querySelectorAll('.signup-btn');
 const accountBtn = document.getElementById('account-btn');
 const loginPopup = document.getElementById('login-popup');
 const loginCloseBtn = document.getElementById('login-close');
@@ -19,52 +19,116 @@ const signUpForm = document.getElementById('signup-form');
 const bookingPage = document.getElementById('booking-body');
 const stepThree = document.getElementById('step-three-title');
 const userBookingList = document.getElementById('booking-list');
+const bookNowBtns = document.querySelectorAll('.book-now-btn');
+const servicePage = document.getElementById('services-body');
+const timeSelect = document.getElementById('time-select');
+const contactInfo = document.getElementById('contact-info');
 let userType = '';
+let lastFocusedElement = null;
+const openingTime = 9 * 60;
+const closingTime = 17 * 60;
+const stepInterval = 30;
 
 document.addEventListener('DOMContentLoaded', () => {
     checkLoginStatus();
 });
 
+// Tooltips //
+
+function initTooltips(root = document) {
+    root.querySelectorAll('.tooltip').forEach((tooltip) => {
+        const trigger = tooltip.querySelector('button, a');
+        const tooltipText = tooltip.querySelector('.tooltip-text');
+        if (!trigger || !tooltipText) return;
+
+        const showTooltip = () => tooltip.classList.add('active');
+        const hideTooltip = () => tooltip.classList.remove('active');
+
+        trigger.addEventListener('mouseenter', showTooltip);
+        trigger.addEventListener('mouseleave', hideTooltip);
+        trigger.addEventListener('focus', showTooltip);
+        trigger.addEventListener('blur', hideTooltip);
+    });
+}
+
+initTooltips();
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.tooltip.active').forEach((tooltip) => {
+            tooltip.classList.remove('active');
+        });
+    }
+});
 
 if (contactPage) {
     contactForm.addEventListener('submit', (e) => {
         contactForm.style.display = 'none';
+        contactInfo.style.display = 'none';
         submitDone.style.display = 'flex';
+        newMessageBtn.focus();
         e.preventDefault();
     });
 
     newMessageBtn.addEventListener('click', (e) => {
         contactForm.style.display = 'flex';
+        contactInfo.style.display = 'block';
         submitDone.style.display = 'none';
         document.getElementById('message').value = '';
+        document.getElementById('message').focus();
     });
 };
+
+function closeLoginPopup() {
+    loginPopup.style.display = 'none';
+    blurOverlay.style.display = 'none';
+    if (lastFocusedElement) {
+        lastFocusedElement.focus();
+        lastFocusedElement = null;
+    }
+}
 
 if (loginBtn && loginCloseBtn && loginSubmitBtn) {
     loginBtn.forEach((btn) => {
         btn.addEventListener('click', (e) => {
+            lastFocusedElement = document.activeElement;
             loginPopup.style.display = 'flex';
             blurOverlay.style.display = 'flex';
+            loginEmail.focus();
         });
     });
 
     loginCloseBtn.addEventListener('click', (e) => {
-        loginPopup.style.display = 'none';
-        blurOverlay.style.display = 'none';
+        closeLoginPopup();
     });
 
     document.addEventListener('click', (e) => {
         if (e.target === blurOverlay) {
-            loginPopup.style.display = 'none';
-            blurOverlay.style.display = 'none';
+            closeLoginPopup();
         }
     });
 
     document.addEventListener('keydown', (e) => {
+        if (loginPopup.style.display !== 'flex') return;
+
         if (e.key === 'Escape') {
-            loginPopup.style.display = 'none';
-            blurOverlay.style.display = 'none';
-            loginBtn.blur();
+            closeLoginPopup();
+            return;
+        }
+
+        if (e.key === 'Tab') {
+            const focusableElements = loginPopup.querySelectorAll('button, input, [tabindex]:not([tabindex="-1"])');
+            if (focusableElements.length === 0) return;
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+
+            if (e.shiftKey && document.activeElement === firstElement) {
+                e.preventDefault();
+                lastElement.focus();
+            } else if (!e.shiftKey && document.activeElement === lastElement) {
+                e.preventDefault();
+                firstElement.focus();
+            }
         }
     });
 
@@ -78,8 +142,7 @@ if (loginBtn && loginCloseBtn && loginSubmitBtn) {
             localStorage.setItem('isLoggedIn', 'true');
             localStorage.setItem('demoBookings', JSON.stringify(defaultUser.bookings));
             checkLoginStatus();
-            loginPopup.style.display = 'none';
-            blurOverlay.style.display = 'none';
+            closeLoginPopup();
             loginEmail.value = '';
             loginPassword.value = '';
             if (accountPage) {
@@ -91,24 +154,36 @@ if (loginBtn && loginCloseBtn && loginSubmitBtn) {
     };
 };
 
+let isLoggedIn = false;
+
 function checkLoginStatus() {
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';    
+    const accountWrapper = accountBtn ? accountBtn.closest('.tooltip') : null;
     if (isLoggedIn) {
         loginBtn.forEach((btn) => {
             btn.style.display = 'none';
         });
-        signupBtn.style.display = 'none';
+        signupBtn.forEach((btn) => {
+            btn.style.display = 'none';
+        });
         logoutBtn.style.display = 'inline-block';
+        if (accountWrapper) accountWrapper.style.display = 'inline-block';
         accountBtn.style.display = 'inline-block';
     } else {
         loginBtn.forEach((btn) => {
             btn.style.display = 'inline-block';
         });
-        signupBtn.style.display = 'inline-block';
+        signupBtn.forEach((btn) => {
+            btn.style.display = 'inline-block';
+        });
         logoutBtn.style.display = 'none';
+        if (accountWrapper) accountWrapper.style.display = 'none';
         accountBtn.style.display = 'none';
     }
-};
+    updateBookingPage();
+    updateAccountPage();
+}; 
+
 
 if (logoutBtn) {
     logoutBtn.addEventListener('click', (e) => {
@@ -128,7 +203,7 @@ const defaultUser = {
     dogBreed: "Golden Retriever",
     bookings: [
         {
-            serviceTitle: "Nail trimming",
+            serviceTitle: "Nail clipping",
             image: "./resources/images/nails.png",
             dateLabel: "Friday 19th Dec",
             timeLabel: "14:00",
@@ -185,9 +260,8 @@ if (signUpForm) {
 
 // Account Page //
 
-if (accountPage) {
-
-    checkLoginStatus();
+function updateAccountPage() {
+    if (!accountPage) return;
     if (localStorage.getItem('isLoggedIn') === 'true') {
         accountPage.style.display = 'flex';
         accountPageLoggedOut.style.display = 'none';
@@ -196,90 +270,145 @@ if (accountPage) {
         accountPage.style.display = 'none';
         accountPageLoggedOut.style.display = 'block';
     };
+};
 
-    function renderAccountPage() {
 
-        if (!localStorage.getItem('userProfile')) {
-            accountDetails.innerHTML = `
-                <h2>Account Details</h2>
-                <p>Name: ${defaultUser.name}</p>
-                <p>Dog's Name: ${defaultUser.dogName}</p>
-                <p>Dog's Breed: ${defaultUser.dogBreed}</p>
-                <p>Email: ${defaultUser.email}</p>
-            `
-            renderUserBookings();
-            
-        } else {
-            const savedUser = JSON.parse(localStorage.getItem('userProfile'));
-            accountDetails.innerHTML = `
-                <h2>Account Details</h2>
-                <p>Name: ${savedUser.name}</p>
-                <p>Dog's Name: ${savedUser.dogName}</p>
-                <p>Dog's Breed: ${savedUser.dogBreed}</p>
-                <p>Email: ${savedUser.email}</p>
-            `
-            renderUserBookings();
+
+function renderAccountPage() {
+
+    if (!localStorage.getItem('userProfile')) {
+        accountDetails.innerHTML = `
+            <h2>Account Details</h2>
+            <div class="details-row">
+                <i class="fa-solid fa-user"></i>
+                <div class="details-row-text">
+                    <p>Name</p>
+                    <p>${defaultUser.name}</p>
+                </div>
+            </div>
+            <div class="details-row">
+                <i class="fa-solid fa-paw"></i>
+                <div class="details-row-text">
+                    <p>Dog's Name</p>
+                    <p>${defaultUser.dogName}</p>
+                </div>
+            </div>
+            <div class="details-row">
+                <i class="fa-solid fa-paw"></i>
+                <div class="details-row-text">
+                    <p>Dog's Breed</p>
+                    <p>${defaultUser.dogBreed}</p>
+                </div>
+            </div>
+            <div class="details-row">
+                <i class="fa-solid fa-at"></i>
+                <div class="details-row-text">
+                    <p>Email</p>
+                    <p>${defaultUser.email}</p>
+                </div>
+            </div>
+        `
+        renderUserBookings();
+        
+    } else {
+        const savedUser = JSON.parse(localStorage.getItem('userProfile'));
+        accountDetails.innerHTML = `
+            <h2>Account Details</h2>
+            <div class="details-row">
+                <i class="fa-solid fa-user"></i>
+                <div class="details-row-text">
+                    <p>Name</p>
+                    <p>${savedUser.name}</p>
+                </div>
+            </div>
+            <div class="details-row">
+                <i class="fa-solid fa-paw"></i>
+                <div class="details-row-text">
+                    <p>Dog's Name</p>
+                    <p>${savedUser.dogName}</p>
+                </div>
+            </div>
+            <div class="details-row">
+                <i class="fa-solid fa-paw"></i>
+                <div class="details-row-text">
+                    <p>Dog's Breed</p>
+                    <p>${savedUser.dogBreed}</p>
+                </div>
+            </div>
+            <div class="details-row">
+                <i class="fa-solid fa-at"></i>
+                <div class="details-row-text">
+                    <p>Email</p>
+                    <p>${savedUser.email}</p>
+                </div>
+            </div>
+        `
+        renderUserBookings();
+    };
+};
+
+function renderUserBookings() {
+    if (userBookingList !== null) {
+        userBookingList.innerHTML = '';
+        const userType = localStorage.getItem('userType');
+
+        if (userType === 'demo') {
+            const demoBookings = getDemoBookings();
+            if (demoBookings.length === 0) {
+                userBookingList.innerHTML = `
+                <div id="no-bookings">
+                    <p>You have nothing booked yet!</p>
+                    <a href="bookings.html">Click here to book</a>
+                </div>`;
+            } else {
+                demoBookings.forEach((booking, index) => {
+                    userBookingList.innerHTML += `
+                    <div class='user-booking-card'>
+                        <h3>${booking.serviceTitle}</h3>
+                        <div class="card-details">
+                            <img src="${booking.image}" alt="${booking.serviceTitle}">
+                            <div class="booking-info">
+                                <p>${booking.dateLabel}</p>
+                                <p>${booking.timeLabel}</p>
+                                <p>${booking.duration} mins</p>
+                            </div>
+                        </div>
+                        <button class="cancel-booking" data-index="${index}" aria-label="Cancel ${booking.serviceTitle} booking">Cancel booking</button>
+                    </div>`;
+                });
+            }
+        } else if (userType === 'custom') {
+            const pendingBookings = getPendingBookings();
+            if (pendingBookings.length === 0) {
+                userBookingList.innerHTML = `
+                <div id="no-bookings">
+                    <p>You have nothing booked yet!</p>
+                    <a href="bookings.html">Click here to book</a>
+                </div>`;
+            } else {
+                pendingBookings.forEach((b, index) => {
+                    userBookingList.innerHTML += `
+                    <div class='user-booking-card'>
+                        <h3>${b.serviceTitle}</h3>
+                        <div class="card-details">
+                            <img src="${b.image}" alt="${b.serviceTitle}">
+                            <div class="booking-info">
+                                <p>${b.dateLabel}</p>
+                                <p>${b.timeLabel}</p>
+                                <p>${b.duration} mins</p>
+                            </div>
+                        </div>
+                        <button class="cancel-booking" data-index="${index}" aria-label="Cancel ${b.serviceTitle} booking">Cancel booking</button>
+                    </div>`;
+                });
+            };
         };
     };
+};
 
-    function renderUserBookings() {
-        if (userBookingList !== null) {
-            userBookingList.innerHTML = '';
-            const userType = localStorage.getItem('userType');
+if (accountPage) {
 
-            if (userType === 'demo') {
-                const demoBookings = getDemoBookings();
-                if (demoBookings.length === 0) {
-                    userBookingList.innerHTML = `
-                    <div id="no-bookings">
-                        <p>You have nothing booked yet!</p>
-                        <a href="bookings.html">Click here to book</a>
-                    </div>`;
-                } else {
-                    demoBookings.forEach((booking, index) => {
-                        userBookingList.innerHTML += `
-                        <div class='user-booking-card'>
-                            <h3>${booking.serviceTitle}</h3>
-                            <div class="card-details">
-                                <img src="${booking.image}" alt="${booking.serviceTitle}">
-                                <div class="booking-info">
-                                    <p>${booking.dateLabel}</p>
-                                    <p>${booking.timeLabel}</p>
-                                    <p>${booking.duration} mins</p>
-                                </div>
-                            </div>
-                            <button class="cancel-booking" data-index="${index}">Cancel booking</button>
-                        </div>`;
-                    });
-                }
-            } else if (userType === 'custom') {
-                const pendingBookings = getPendingBookings();
-                if (pendingBookings.length === 0) {
-                    userBookingList.innerHTML = `
-                    <div id="no-bookings">
-                        <p>You have nothing booked yet!</p>
-                        <a href="bookings.html">Click here to book</a>
-                    </div>`;
-                } else {
-                    pendingBookings.forEach((b, index) => {
-                        userBookingList.innerHTML += `
-                        <div class='user-booking-card'>
-                            <h3>${b.serviceTitle}</h3>
-                            <div class="card-details">
-                                <img src="${b.image}" alt="${b.serviceTitle}">
-                                <div class="booking-info">
-                                    <p>${b.dateLabel}</p>
-                                    <p>${b.timeLabel}</p>
-                                    <p>${b.duration} mins</p>
-                                </div>
-                            </div>
-                            <button class="cancel-booking" data-index="${index}">Cancel booking</button>
-                        </div>`;
-                    });
-                }
-            }
-        }
-    }
+    checkLoginStatus();
     
     if (userBookingList !== null) {
         userBookingList.addEventListener('click', (e) => {
@@ -308,6 +437,7 @@ if (accountPage) {
 
 // Booking Page //
 
+
 const serviceData = [
     {
         title: "Bath",
@@ -331,7 +461,7 @@ const serviceData = [
         duration: 105
     },
     {
-        title: "Nail trimming",
+        title: "Nail clipping",
         image: "./resources/images/nails.png",
         price: 15,
         time: 10,
@@ -388,7 +518,7 @@ const existingBookings = [
     },
     {
         bookingNum: 5,
-        type: "Nail trimming",
+        type: "Nail clipping",
         start: 830,
         end: 845,
         dayOffset: 0
@@ -420,13 +550,13 @@ function renderServiceCards() {
     serviceCard.innerHTML = '';
     serviceData.forEach((service) => {
         serviceCard.innerHTML += `
-            <div class="service-card" data-duration="${service.time}">
+            <div class="service-card" role="button" tabindex="0" aria-pressed="false" data-duration="${service.time}" data-service="${service.title}">
                 <div class="card-top">
-                    <img src="${service.image}">
+                    <img src="${service.image}" alt="${service.title}">
                     <h2 class="service-name">${service.title}</h2>
                 </div>
                 <div class="card-bottom">
-                    <h3 class="time"><span><i class="fa-solid fa-clock"></i></span>${service.time} m</h3>
+                    <h3 class="time"><span><i class="fa-solid fa-clock" aria-hidden="true"></i></span>${service.time} m</h3>
                     <h3 class="price">£${service.price}</h3>
                 </div>
             </div>
@@ -434,58 +564,81 @@ function renderServiceCards() {
     });
 };
 
-if (bookingPage) {
-    renderServiceCards();
+function updateBookingPage() {
+    if (!bookingPage) return;
+    if (!isLoggedIn) {
+        bookingPage.style.display = 'none';
+        document.getElementById('booking-logged-out').style.display = 'block';
+    } else {
+        document.getElementById('booking-logged-out').style.display = 'none';
+        bookingPage.style.display = 'block';
+        renderServiceCards();
+        const preSelectedService = localStorage.getItem('selectedService');
+        if (!preSelectedService) return;
+        const matchedCard = Array.from(document.querySelectorAll('.service-card')).find((card) => card.dataset.service === preSelectedService);
+        if (!matchedCard) return;
+        selectServiceCard(matchedCard);
+        localStorage.removeItem('selectedService');
+    };
+};
 
-    const serviceDateOptions = document.getElementById('service-date');
-    const serviceTimeOptions = document.getElementById('service-time');
-    const services = document.querySelectorAll('.service-card');
-    const dateSelect = document.getElementById('date-select');
+function selectServiceCard(card) {
+    if (!card) return;
+    serviceCard.querySelectorAll('.service-card').forEach((s) => {
+        if (s !== card) {
+            s.classList.remove('selected');
+            s.setAttribute('aria-pressed', 'false');
+        }
+    });
+    card.classList.add('selected');
+    card.setAttribute('aria-pressed', 'true');
+    selectedService = card;
+    serviceTimeOptions.style.display = 'none';
+    serviceDateOptions.style.display = 'block';
+    selectedDuration = Number(card.dataset.duration);
+    if (selectedDayOffset !== null) {
+        renderServiceTimes(selectedDuration, selectedDayOffset);
+    }
+    renderServiceDates();
+}
+
+const serviceDateOptions = document.getElementById('service-date');
+const serviceTimeOptions = document.getElementById('service-time');
+const services = document.querySelectorAll('.service-card');
+const dateSelect = document.getElementById('date-select');
+
+if (bookingPage) {
+
+    const toggleServiceCard = (clickedCard) => {
+        if (clickedCard.classList.contains('selected')) {
+            clickedCard.classList.remove('selected');
+            clickedCard.setAttribute('aria-pressed', 'false');
+            selectedService = null;
+            serviceTimeOptions.style.display = 'none';
+            serviceDateOptions.style.display = 'none';
+        } else {
+            selectServiceCard(clickedCard);
+        }
+
+        dateSelect.scrollIntoView({ behavior: 'smooth' });
+    };
 
     serviceCard.addEventListener('click', (e) => {
         const clickedCard = e.target.closest('.service-card');
         if (!clickedCard) return;
-        serviceCard.querySelectorAll('.service-card').forEach((s) => {
-            if (s !== clickedCard) s.classList.remove('selected');
-        });
-        clickedCard.classList.toggle('selected');
-        selectedService = clickedCard.classList.contains('selected') ? clickedCard : null;
-        serviceTimeOptions.style.display = 'none';
-        if (clickedCard.classList.contains('selected')) {
-            serviceDateOptions.style.display = 'block';
-            selectedDuration = Number(clickedCard.dataset.duration);
-            if (selectedDayOffset !== null) {
-                renderServiceTimes(selectedDuration, selectedDayOffset);
-            }
-            renderServiceDates();
-        }
-        dateSelect.scrollIntoView({ behavior: 'smooth' });
+        toggleServiceCard(clickedCard);
     });
-    
 
-
-
-    function renderServiceDates() {
-        dateSelect.innerHTML = '';
-        for (let i = 0; i < 14; i++) {
-            const currentDate = new Date();
-            currentDate.setDate(currentDate.getDate() + i);
-            const dayName = currentDate.toLocaleDateString('en-GB', { weekday: 'short'});
-            const dayNumber = currentDate.toLocaleDateString('en-GB', { day: 'numeric'});
-            const monthName = currentDate.toLocaleDateString('en-GB', { month: 'short'});
-            dateSelect.innerHTML += `
-                <button class="date-card" data-day-offset="${i}">
-                    <span class="day-name">${dayName}</span>
-                    <span class="day-num">${dayNumber}</span>
-                    <span class="month-name">${monthName}</span>
-                </button>
-            `
-        };
-    };
+    serviceCard.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const clickedCard = e.target.closest('.service-card');
+        if (!clickedCard) return;
+        e.preventDefault();
+        toggleServiceCard(clickedCard);
+    });
 
     dateSelect.addEventListener('click', (event) => {
-
-        
+   
         const dateButton = event.target.closest('button[data-day-offset]');
         if (!dateButton) {
             return;
@@ -493,9 +646,12 @@ if (bookingPage) {
         const dates = dateSelect.querySelectorAll('.date-card');
         dates.forEach((d) => {
             d.classList.remove('selected');
+            d.setAttribute('aria-pressed', 'false');
         });
         dateButton.classList.toggle('selected');
-        if (dateButton.classList.contains('selected')) {
+        const isSelected = dateButton.classList.contains('selected');
+        dateButton.setAttribute('aria-pressed', String(isSelected));
+        if (isSelected) {
             serviceTimeOptions.style.display = 'block';
         };
         timeSelect.scrollIntoView({ behavior: 'smooth' });
@@ -503,45 +659,8 @@ if (bookingPage) {
         if (selectedDuration !== null) {
             renderServiceTimes(selectedDuration, selectedDayOffset);
         }
-
     
     });
-
-    const timeSelect = document.getElementById('time-select');
-
-    function renderServiceTimes(duration, dayOffset) {
-        selectedDuration = duration;
-        selectedDayOffset = dayOffset;
-        timeSelect.innerHTML = '';
-
-        const allBookings = [...existingBookings, ...getPendingBookings()];
-        const freeTimeSlots = getFreeTimes(duration, dayOffset);
-        const availableTimeSlots = freeTimeSlots.filter((slotMinutes) => {
-            const hasConflict = allBookings.some((booking) => {
-                if (booking.dayOffset === dayOffset && slotMinutes < booking.end && booking.start < slotMinutes + duration) {
-                    return true;
-                }
-                return false;
-            });
-            return !hasConflict;
-        });
-
-        if (availableTimeSlots.length === 0) {
-            stepThree.style.display = 'none';
-            timeSelect.innerHTML = `<div id="no-slots"><h1>No available times.</h1>
-            <p>Try another day.</p></div>`;
-        } else {
-            stepThree.style.display = 'block';
-            availableTimeSlots.forEach((slotMinutes) => {
-                const hours = String(Math.floor(slotMinutes / 60));
-                const minutes = String(slotMinutes % 60);
-                const formattedHours = hours.padStart(2, '0');
-                const formattedMinutes = minutes.padStart(2, '0');
-                const formattedTime = `${formattedHours}:${formattedMinutes}`;
-                timeSelect.innerHTML += `<button data-time="${slotMinutes}">${formattedTime}</button>`;
-            });
-        }
-    };
 
     timeSelect.addEventListener('click', (event) => {
         const button = event.target.closest('button[data-time]');
@@ -566,8 +685,10 @@ if (bookingPage) {
         const timeButtons = timeSelect.querySelectorAll('button[data-time]');
         timeButtons.forEach((btn) => {
             btn.classList.remove('selected');
+            btn.setAttribute('aria-pressed', 'false');
         });
         button.classList.add('selected');
+        button.setAttribute('aria-pressed', 'true');
         pendingBooking = { dayOffset: selectedDayOffset, start: startMinutes, end: endMinutes };
         const summary = document.getElementById('summary');
         const selectedService = document.querySelector('.service-card.selected');
@@ -594,20 +715,30 @@ if (bookingPage) {
         summary.innerHTML = `
             <div id="summary-card">
                 <div id="summary-top">
-                    <i id="cancel-btn" class="fa-solid fa-xmark"></i>
+                    <div class="tooltip">
+                        <button type="button" id="cancel-btn" aria-label="Cancel booking selection"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span class="tooltip-text" aria-hidden="true">Cancel</span></button>
+                    </div>
                     <h2>Your Booking</h2>
                 </div>
-                <div id="summary-middle">
-                    <img id="summary-img" src="${selectedService.querySelector('img').src}">
-                    <h2>${selectedService.querySelector('.service-name').textContent}</h2>
+                <div id="summary-details">
+                    <div id="summary-middle">
+                        <img id="summary-img" src="${selectedService.querySelector('img').src}" alt="${selectedService.querySelector('.service-name').textContent}">
+                        <h2>${selectedService.querySelector('.service-name').textContent}</h2>
+                    </div>
+                    <div id="summary-date">
+                        <p>${weekday} ${dayNum}${suffix} ${month}</p>
+                        <p>${hour12}:${minutesFormatted} ${period}</p>
+                        <p>${selectedService.querySelector('.price').textContent}</p>
+                    </div>
                 </div>
-                <div id="summary-date">
-                    <p>${weekday} ${dayNum}${suffix} ${month}</p>
-                    <p>${hour12}:${minutesFormatted} ${period}</p>
+                <button id="confirm-booking">Confirm</button>
+                <div class="alert">
+                    <p>Portfolio Project</p>
+                    <p>No real booking will be made</p>
                 </div>
-                <p>${selectedService.querySelector('.price').textContent}</p>
             </div>
-            <button id="confirm-booking">Confirm</button>`
+            `
+        initTooltips(summary);
         summary.scrollIntoView({ behavior: 'smooth' });
         const cancelBtn = document.getElementById('cancel-btn');
         const confirmBtn = document.getElementById('confirm-booking');
@@ -616,6 +747,9 @@ if (bookingPage) {
             summary.style.display = 'none';
             document.querySelectorAll('.selected').forEach((btn) => {
                 btn.classList.remove('selected');
+                if (btn.hasAttribute('aria-pressed')) {
+                    btn.setAttribute('aria-pressed', 'false');
+                }
             });
             serviceDateOptions.classList.add('hidden');
             serviceTimeOptions.classList.add('hidden');
@@ -654,13 +788,23 @@ if (bookingPage) {
             summary.innerHTML = `<div id="summary-card">
                 <div id="summary-top">
                     <h2>Booking Confirmed</h2>
+                    <div class="alert">
+                        <p>Portfolio Project</p>
+                        <p>No real booking has been made</p>
+                    </div>
                 </div>
-                <img id="confirm-img" src="./resources/images/happy.png">
+                <img id="confirm-img" src="./resources/images/happy.png" alt="Booking confirmed">
                 <a href="account.html">Check out your bookings here</a>
-                <a href="account.html"><i id="calender-i" class="fa-solid fa-calendar-check"></i></a>
+                <div class="tooltip">
+                    <a href="account.html" aria-label="View your bookings"><i id="calender-i" class="fa-solid fa-calendar-check" aria-hidden="true"></i><span class="tooltip-text" aria-hidden="true">View Bookings</span></a>
+                </div>
             </div>`
+            initTooltips(summary);
             document.querySelectorAll('.selected').forEach((btn) => {
                 btn.classList.remove('selected');
+                if (btn.hasAttribute('aria-pressed')) {
+                    btn.setAttribute('aria-pressed', 'false');
+                }
             });
             serviceDateOptions.classList.add('hidden');
             serviceTimeOptions.classList.add('hidden');
@@ -679,37 +823,137 @@ if (bookingPage) {
             renderServiceCards();
         });
     });
+    const nextDateBtn = document.getElementById('next-dates');
+    const prevDateBtn = document.getElementById('prev-dates');
+    const nextTimeBtn = document.getElementById('next-times');
+    const prevTimeBtn = document.getElementById('prev-times');
 
-    const openingTime = 9 * 60;
-    const closingTime = 17 * 60;
-    const stepInterval = 30;
+    let dateStepWidth = 0;
 
-
-    function checkExistingBookings(dayOffset) {
-        return existingBookings.filter(function (booking) {
-            return booking.dayOffset === dayOffset;
-        });
+    function updateDateStep() {
+        const currentCard = dateSelect.querySelector('.date-card');
+        if (!currentCard) return;
+        const currentCardWidth = currentCard.getBoundingClientRect().width;
+        const currentGap = parseFloat(getComputedStyle(dateSelect).gap) || 0;
+        dateStepWidth = currentCardWidth + currentGap;
     };
 
-    function getFreeTimes(duration, dayOffset) {
-        const dayBookings = checkExistingBookings(dayOffset);
-        const availableStarts = []
-        for (let candidateStart = openingTime; candidateStart < closingTime; candidateStart += stepInterval) {
-            const candidateEnd = candidateStart + duration
-            if (candidateEnd > closingTime) {
-                continue;
-            }
-            const hasOverlap = dayBookings.some((booking) => {
-                return candidateStart < booking.end && candidateEnd > booking.start;
-            });
-            if (!hasOverlap) {
-                availableStarts.push(candidateStart);
-            }
-        };
-        return availableStarts;
+    nextDateBtn.addEventListener('click', (e) => {
+        dateSelect.scrollBy({ left: dateStepWidth, behavior: 'smooth' });
+    });
+
+    prevDateBtn.addEventListener('click', (e) => {
+        dateSelect.scrollBy({ left: -dateStepWidth, behavior: 'smooth' });
+    });
+
+    window.addEventListener('resize', updateDateStep);
+
+    let timeStepWidth = 0;
+
+    function updateTimeStep() {
+        const currentCard = timeSelect.querySelector('.time-btn');
+        if (!currentCard) return;
+        const currentCardWidth = currentCard.getBoundingClientRect().width;
+        const currentGap = parseFloat(getComputedStyle(timeSelect).gap) || 0;
+        timeStepWidth = currentCardWidth + currentGap;
     };
+
+    nextTimeBtn.addEventListener('click', (e) => {
+        timeSelect.scrollBy({ left: timeStepWidth, behavior: 'smooth' });
+    });
+
+    prevTimeBtn.addEventListener('click', (e) => {
+        timeSelect.scrollBy({ left: -timeStepWidth, behavior: 'smooth' });
+    });
+
+    window.addEventListener('resize', updateTimeStep);
 
 };
+ 
+
+
+
+function renderServiceDates() {
+    dateSelect.innerHTML = '';
+    for (let i = 0; i < 14; i++) {
+        const currentDate = new Date();
+        currentDate.setDate(currentDate.getDate() + i);
+        const dayName = currentDate.toLocaleDateString('en-GB', { weekday: 'short'});
+        const dayNumber = currentDate.toLocaleDateString('en-GB', { day: 'numeric'});
+        const monthName = currentDate.toLocaleDateString('en-GB', { month: 'short'});
+        const fullDateLabel = currentDate.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        dateSelect.innerHTML += `
+            <button class="date-card" aria-pressed="false" aria-label="${fullDateLabel}" data-day-offset="${i}">
+                <span class="day-name">${dayName}</span>
+                <span class="day-num">${dayNumber}</span>
+                <span class="month-name">${monthName}</span>
+            </button>
+        `
+    };
+    updateDateStep();
+};
+
+function renderServiceTimes(duration, dayOffset) {
+    selectedDuration = duration;
+    selectedDayOffset = dayOffset;
+    timeSelect.innerHTML = '';
+
+    const allBookings = [...existingBookings, ...getPendingBookings()];
+    const freeTimeSlots = getFreeTimes(duration, dayOffset);
+    const availableTimeSlots = freeTimeSlots.filter((slotMinutes) => {
+        const hasConflict = allBookings.some((booking) => {
+            if (booking.dayOffset === dayOffset && slotMinutes < booking.end && booking.start < slotMinutes + duration) {
+                return true;
+            }
+            return false;
+        });
+        return !hasConflict;
+    });
+
+    if (availableTimeSlots.length === 0) {
+        stepThree.style.display = 'none';
+        timeSelect.innerHTML = `<div id="no-slots" role="status"><h1>No available times.</h1>
+        <p>Try another day.</p></div>`;
+    } else {
+        stepThree.style.display = 'block';
+        availableTimeSlots.forEach((slotMinutes) => {
+            const hours = String(Math.floor(slotMinutes / 60));
+            const minutes = String(slotMinutes % 60);
+            const formattedHours = hours.padStart(2, '0');
+            const formattedMinutes = minutes.padStart(2, '0');
+            const formattedTime = `${formattedHours}:${formattedMinutes}`;
+            timeSelect.innerHTML += `<button class="time-btn" aria-pressed="false" data-time="${slotMinutes}">${formattedTime}</button>`;
+        });
+    }
+};
+
+
+function checkExistingBookings(dayOffset) {
+    return existingBookings.filter(function (booking) {
+        return booking.dayOffset === dayOffset;
+    });
+};
+
+function getFreeTimes(duration, dayOffset) {
+    const dayBookings = checkExistingBookings(dayOffset);
+    const availableStarts = []
+    for (let candidateStart = openingTime; candidateStart < closingTime; candidateStart += stepInterval) {
+        const candidateEnd = candidateStart + duration
+        if (candidateEnd > closingTime) {
+            continue;
+        }
+        const hasOverlap = dayBookings.some((booking) => {
+            return candidateStart < booking.end && candidateEnd > booking.start;
+        });
+        if (!hasOverlap) {
+            availableStarts.push(candidateStart);
+        }
+    };
+    return availableStarts;
+};
+
+
+
 
 function getPendingBookings() {
     const rawPending = localStorage.getItem('pendingBooking');
@@ -734,15 +978,15 @@ function getPendingBookings() {
 // Home Page //
 
 const homePage = document.getElementById('home-body');
-const track = document.getElementById('quotes-track');
-const nextQuoteBtn = document.getElementById('next-quote');
-const prevQuoteBtn = document.getElementById('prev-quote');
-const card = track.querySelector('blockquote');
-const cardWidth = card.getBoundingClientRect().width;
-const gap = parseFloat(getComputedStyle(track).gap) || 0;
-let stepWidth = cardWidth + gap;
 
 if (homePage) {
+    const track = document.getElementById('quotes-track');
+    const nextQuoteBtn = document.getElementById('next-quote');
+    const prevQuoteBtn = document.getElementById('prev-quote');
+    const card = track.querySelector('blockquote');
+    const cardWidth = card.getBoundingClientRect().width;
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    let stepWidth = cardWidth + gap;
     const dotsContainer = document.getElementById('quote-dots');
     const cards = track.querySelectorAll('blockquote');
     let dots = [];
@@ -756,7 +1000,9 @@ if (homePage) {
     function updateDots() {
         const activeIndex = Math.round(track.scrollLeft / stepWidth);
         dots.forEach((dot, index) => {
-            dot.classList.toggle('active', index === activeIndex);
+            const isActive = index === activeIndex;
+            dot.classList.toggle('active', isActive);
+            dot.setAttribute('aria-selected', String(isActive));
         });
     }
 
@@ -771,6 +1017,9 @@ if (homePage) {
         for (let index = 0; index < totalDots; index++) {
             const dot = document.createElement('button');
             dot.classList.add('quote-dot');
+            dot.setAttribute('role', 'tab');
+            dot.setAttribute('aria-label', `Testimonial slide ${index + 1}`);
+            dot.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
             if (index === 0) dot.classList.add('active');
             dotsContainer.appendChild(dot);
             dots.push(dot);
@@ -799,6 +1048,14 @@ if (homePage) {
 };
 
 
+// Services Page //
 
-
-
+if (servicePage) {
+    bookNowBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            const selectedService = btn.dataset.service;
+            localStorage.setItem('selectedService', selectedService);
+            window.location.href = 'bookings.html';
+        });
+    });
+};
