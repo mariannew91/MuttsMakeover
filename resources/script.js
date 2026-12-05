@@ -139,6 +139,7 @@ if (loginBtn && loginCloseBtn && loginSubmitBtn) {
             e.preventDefault();
             localStorage.setItem('userType', 'demo');
             localStorage.removeItem('userProfile');
+            localStorage.removeItem('pendingBooking');
             localStorage.setItem('isLoggedIn', 'true');
             localStorage.setItem('demoBookings', JSON.stringify(defaultUser.bookings));
             checkLoginStatus();
@@ -348,20 +349,22 @@ function renderAccountPage() {
 };
 
 function renderUserBookings() {
+    const pendingBookings = getPendingBookings();
     if (userBookingList !== null) {
         userBookingList.innerHTML = '';
         const userType = localStorage.getItem('userType');
 
         if (userType === 'demo') {
             const demoBookings = getDemoBookings();
-            if (demoBookings.length === 0) {
+            const combinedBookings = [...demoBookings, ...pendingBookings];
+            if (combinedBookings.length === 0) {
                 userBookingList.innerHTML = `
                 <div id="no-bookings">
                     <p>You have nothing booked yet!</p>
                     <a href="bookings.html">Click here to book</a>
                 </div>`;
             } else {
-                demoBookings.forEach((booking, index) => {
+                combinedBookings.forEach((booking, index) => {
                     userBookingList.innerHTML += `
                     <div class='user-booking-card'>
                         <h3>${booking.serviceTitle}</h3>
@@ -378,7 +381,6 @@ function renderUserBookings() {
                 });
             }
         } else if (userType === 'custom') {
-            const pendingBookings = getPendingBookings();
             if (pendingBookings.length === 0) {
                 userBookingList.innerHTML = `
                 <div id="no-bookings">
@@ -420,8 +422,14 @@ if (accountPage) {
 
             if (userType === 'demo') {
                 const currentDemoBookings = getDemoBookings();
-                currentDemoBookings.splice(buttonIndex, 1);
-                localStorage.setItem('demoBookings', JSON.stringify(currentDemoBookings));
+                const currentPendingBookings = getPendingBookings();
+                if (buttonIndex < currentDemoBookings.length) {
+                    currentDemoBookings.splice(buttonIndex, 1);
+                    localStorage.setItem('demoBookings', JSON.stringify(currentDemoBookings));
+                } else {
+                    currentPendingBookings.splice(buttonIndex - currentDemoBookings.length);
+                    localStorage.setItem('pendingBooking', JSON.stringify(currentPendingBookings));
+                }
                 renderUserBookings();
             } else if (userType === 'custom') {
                 const currentBookings = getPendingBookings();

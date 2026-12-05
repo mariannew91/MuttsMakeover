@@ -12,6 +12,7 @@
     --font-heading: 'Livvic', sans-serif;
     --font-body: 'Livvic', sans-serif;
     --text-main: #802E2E;
+    --main-shadow: 0 4px 8px rgb(128 46 46 / 67%);
 }
 
 body {
@@ -195,7 +196,7 @@ button:hover, #header-btns .signup-btn:hover a {
     background-color: var(--secondary-color);
     padding: 20px;
     border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--main-shadow);
     z-index: 1000;
 }
 
@@ -459,7 +460,7 @@ button:hover, #header-btns .signup-btn:hover a {
 blockquote {
     background-color: var(--primary-color);
     padding: 10px 20px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--main-shadow);
     border-radius: 10px;
     flex: 0 0 calc(50% - 10px);
     margin: 0;
@@ -521,6 +522,7 @@ blockquote i {
     text-align: center;
     justify-content: space-around;
     background-color: #E5D8D8;
+    margin-bottom: 100px;
 }
 
 #business-details section {
@@ -578,6 +580,10 @@ blockquote i {
     font-family: var(--font-body);
     font-size: 1.2rem;
     margin: 20px 0 0;
+    background-color: var(--primary-color);
+    padding: 0 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgb(128 46 46 / 67%);
 }
 
 #services-body li h2 {
@@ -605,6 +611,51 @@ blockquote i {
 .book-now-btn:hover {
     background-color: var(--hover-color);
     color: var(--text-main);
+}
+
+.image-overlay {
+    position: absolute;
+}
+
+.overlay-img {
+    width: auto;
+    height: 80px;
+    position: relative;
+}
+
+#bubbles {
+    transform: rotate(-30deg);
+    right: -500px;
+    bottom: 70px;
+}
+
+#shower {
+    bottom: 50px;
+    right: -200px;
+}
+
+#dryer {
+    bottom: 30px;
+    right: -500px;
+    transform: rotate(-32deg);
+}
+
+#scissors {
+    transform: rotate(16deg);
+    right: -400px;
+    bottom: 60px;
+}
+
+#blow {
+    right: -300px;
+    bottom: -90px;
+    height: 150px
+}
+
+#cartoon {
+    right: -216px;
+    bottom: 48px;
+    height: 117px;
 }
 
 /* Contact Page */
@@ -724,7 +775,7 @@ form button:hover, #new-message:hover {
     padding: 0 20px 10px;
     border-radius: 5px;
     height: fit-content;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--main-shadow);
 }
 
 .details-row {
@@ -776,7 +827,7 @@ form button:hover, #new-message:hover {
     width: clamp(240px, 26vw, 280px);
     border: 2px solid var(--select-color);
     border-radius: 5px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--main-shadow);
 }
 
 .user-booking-card h3 {
@@ -806,6 +857,9 @@ form button:hover, #new-message:hover {
 
 #no-bookings {
     flex-direction: column !important;
+    width: clamp(240px, 26vw, 280px);
+    text-align: center;
+    display: flex;
 }
 
 /* Sign Up Page */
@@ -897,12 +951,12 @@ form button:hover, #new-message:hover {
     aspect-ratio: 1/1;
     padding: 5px 10px;
     cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--main-shadow);
 }
 
 .service-card img {
     max-height: clamp(100px, 24vw, 140px);
-    max-width: clamp(70px, 12vw, 110px);
+    max-width: clamp(70px, 12vw, 105px);
     width: auto;
 }
 
@@ -946,6 +1000,7 @@ form button:hover, #new-message:hover {
 
 .selected {
     background-color: var(--select-color) !important;
+    border: 3px solid #ac4b4b !important;
 }
 
 #service-date, #service-time {
@@ -976,11 +1031,12 @@ form button:hover, #new-message:hover {
     padding: 10px 20px 10px 0;
 }
 
-#date-select {
+#date-select, #time-select {
     display: flex;
     overflow: hidden;
     gap: 5px;
     margin: 0 10px;
+    padding: 10px 0;
 }
 
 .date-card {
@@ -996,7 +1052,7 @@ form button:hover, #new-message:hover {
     flex-shrink: 0;
     color: var(--text-main);
     border: 2px solid var(--hover-color);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--main-shadow);
 }
 
 .date-card:hover, #time-select button {
@@ -1005,13 +1061,6 @@ form button:hover, #new-message:hover {
 
 .month-name {
     font-size: clamp(0.8rem, 3vw, 1rem);
-}
-
-#time-select {
-    gap: 5px;
-    display: flex;
-    overflow: hidden;
-    margin: 0 10px;
 }
 
 #no-slots {
@@ -1028,7 +1077,7 @@ form button:hover, #new-message:hover {
     border: 2px solid var(--hover-color);
     border-radius: 5px;
     padding: clamp(5px, 1vw, 10px) clamp(5px, 2vw, 20px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--main-shadow);
 }
 
 #summary {
@@ -1091,7 +1140,7 @@ form button:hover, #new-message:hover {
     text-align: center;
     background-color: var(--secondary-color);
     border: 2px solid var(--hover-color);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--main-shadow);
     display: none;
     width: fit-content;
     padding: 10px 20px;
