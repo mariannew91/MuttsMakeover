@@ -669,6 +669,27 @@ if (bookingPage) {
     
     });
 
+    const nextDateBtn = document.getElementById('next-dates');
+    const prevDateBtn = document.getElementById('prev-dates');
+    const nextTimeBtn = document.getElementById('next-times');
+    const prevTimeBtn = document.getElementById('prev-times');
+
+    nextDateBtn.addEventListener('click', (e) => {
+        dateSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
+    });
+
+    prevDateBtn.addEventListener('click', (e) => {
+        dateSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
+    });
+
+    nextTimeBtn.addEventListener('click', (e) => {
+        timeSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
+    });
+
+    prevTimeBtn.addEventListener('click', (e) => {
+        timeSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
+    });
+
     timeSelect.addEventListener('click', (event) => {
         const button = event.target.closest('button[data-time]');
         if (!button) {
@@ -861,31 +882,9 @@ if (bookingPage) {
 
         });
     
-    
-        const nextDateBtn = document.getElementById('next-dates');
-        const prevDateBtn = document.getElementById('prev-dates');
-        const nextTimeBtn = document.getElementById('next-times');
-        const prevTimeBtn = document.getElementById('prev-times');
 
-        nextDateBtn.addEventListener('click', (e) => {
-            dateSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
-        });
-
-        prevDateBtn.addEventListener('click', (e) => {
-            dateSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
-        });
-
-        nextTimeBtn.addEventListener('click', (e) => {
-            timeSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
-        });
-
-        prevTimeBtn.addEventListener('click', (e) => {
-            timeSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
-        });
-    
-
-    }
-)};
+    });
+};
  
 
 
