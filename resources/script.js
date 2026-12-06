@@ -428,7 +428,7 @@ if (accountPage) {
                     currentDemoBookings.splice(buttonIndex, 1);
                     localStorage.setItem('demoBookings', JSON.stringify(currentDemoBookings));
                 } else {
-                    currentPendingBookings.splice(buttonIndex - currentDemoBookings.length);
+                    currentPendingBookings.splice(buttonIndex - currentDemoBookings.length, 1);
                     localStorage.setItem('pendingBooking', JSON.stringify(currentPendingBookings));
                 }
                 renderUserBookings();

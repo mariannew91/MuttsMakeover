@@ -776,6 +776,7 @@ form button:hover, #new-message:hover {
     align-items: center;
     justify-content: center;
     margin: 0 auto;
+    margin-bottom: 100px;
 }
 
 #account-body h2 {
@@ -902,6 +903,10 @@ form button:hover, #new-message:hover {
     margin: 0 auto;
     text-align: left;
     max-width: 300px;
+}
+
+#booking-logged-out {
+    margin-bottom: 100px;
 }
 
 #signup-body p, #logged-out p, #booking-logged-out p {
