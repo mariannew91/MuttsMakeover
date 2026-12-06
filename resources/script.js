@@ -628,7 +628,7 @@ if (bookingPage) {
             selectServiceCard(clickedCard);
         }
 
-        dateSelect.scrollIntoView({ behavior: 'smooth' });
+        dateSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
     serviceCard.addEventListener('click', (e) => {
@@ -662,7 +662,7 @@ if (bookingPage) {
         if (isSelected) {
             serviceTimeOptions.style.display = 'block';
         };
-        timeSelect.scrollIntoView({ behavior: 'smooth' });
+        timeSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
         selectedDayOffset = Number(dateButton.dataset.dayOffset);
         if (selectedDuration !== null) {
             renderServiceTimes(selectedDuration, selectedDayOffset);
@@ -836,45 +836,22 @@ if (bookingPage) {
     const nextTimeBtn = document.getElementById('next-times');
     const prevTimeBtn = document.getElementById('prev-times');
 
-    let dateStepWidth = 0;
-
-    function updateDateStep() {
-        const currentCard = dateSelect.querySelector('.date-card');
-        if (!currentCard) return;
-        const currentCardWidth = currentCard.getBoundingClientRect().width;
-        const currentGap = parseFloat(getComputedStyle(dateSelect).gap) || 0;
-        dateStepWidth = currentCardWidth + currentGap;
-    };
-
     nextDateBtn.addEventListener('click', (e) => {
-        dateSelect.scrollBy({ left: dateStepWidth, behavior: 'smooth' });
+        dateSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
     });
 
     prevDateBtn.addEventListener('click', (e) => {
-        dateSelect.scrollBy({ left: -dateStepWidth, behavior: 'smooth' });
+        dateSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
     });
 
-    window.addEventListener('resize', updateDateStep);
-
-    let timeStepWidth = 0;
-
-    function updateTimeStep() {
-        const currentCard = timeSelect.querySelector('.time-btn');
-        if (!currentCard) return;
-        const currentCardWidth = currentCard.getBoundingClientRect().width;
-        const currentGap = parseFloat(getComputedStyle(timeSelect).gap) || 0;
-        timeStepWidth = currentCardWidth + currentGap;
-    };
-
     nextTimeBtn.addEventListener('click', (e) => {
-        timeSelect.scrollBy({ left: timeStepWidth, behavior: 'smooth' });
+        timeSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
     });
 
     prevTimeBtn.addEventListener('click', (e) => {
-        timeSelect.scrollBy({ left: -timeStepWidth, behavior: 'smooth' });
+        timeSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
     });
 
-    window.addEventListener('resize', updateTimeStep);
 
 };
  
@@ -898,7 +875,6 @@ function renderServiceDates() {
             </button>
         `
     };
-    updateDateStep();
 };
 
 function renderServiceTimes(duration, dayOffset) {

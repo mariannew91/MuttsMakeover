@@ -241,6 +241,18 @@ button:hover, #header-btns .signup-btn:hover a {
     margin-top: 0;
 }
 
+#paws {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.2;
+}
+
 /* Home Page */
 
 .page-body {
@@ -342,7 +354,7 @@ button:hover, #header-btns .signup-btn:hover a {
 
 #choose-cards div {
     background-color: var(--primary-color);
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--main-shadow);
     padding: 0 10px;
     border-radius: 10px;
     min-width: 138px;
@@ -560,6 +572,7 @@ blockquote i {
     margin: 0;
     align-content: center;
     display: flex;
+    flex-wrap: balance;
     flex-direction: column;
 }
 
@@ -574,6 +587,7 @@ blockquote i {
 
 .service-info {
     width: 100%;
+    padding: 0 20px;
 }
 
 #services-body li {
@@ -581,9 +595,8 @@ blockquote i {
     font-size: 1.2rem;
     margin: 20px 0 0;
     background-color: var(--primary-color);
-    padding: 0 20px;
     border-radius: 10px;
-    box-shadow: 0 4px 8px rgb(128 46 46 / 67%);
+    box-shadow: var(--main-shadow);
 }
 
 #services-body li h2 {
@@ -606,6 +619,7 @@ blockquote i {
     background-color: var(--text-main);
     color: var(--primary-color);
     border-radius: 5px;
+    margin-right: 20px;
 }
 
 .book-now-btn:hover {
@@ -626,7 +640,7 @@ blockquote i {
 #bubbles {
     transform: rotate(-30deg);
     right: -500px;
-    bottom: 70px;
+    bottom: 55px;
 }
 
 #shower {
@@ -636,26 +650,27 @@ blockquote i {
 
 #dryer {
     bottom: 30px;
-    right: -500px;
+    right: -498px;
     transform: rotate(-32deg);
+    height: 66px;
 }
 
 #scissors {
     transform: rotate(16deg);
     right: -400px;
-    bottom: 60px;
+    bottom: 43px;
 }
 
 #blow {
     right: -300px;
-    bottom: -90px;
-    height: 150px
+    bottom: -113px;
+    height: 100px
 }
 
 #cartoon {
-    right: -216px;
+    right: -225px;
     bottom: 48px;
-    height: 117px;
+    height: 100px;
 }
 
 /* Contact Page */
@@ -1410,6 +1425,11 @@ footer p {
 
     .book-now-btn {
         width: 100%;
+        margin-right: 0;
+    }
+
+    .overlay-img {
+        display: none;
     }
 }
 
