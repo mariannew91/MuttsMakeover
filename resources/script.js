@@ -939,8 +939,19 @@ function renderServiceTimes(duration, dayOffset) {
             const formattedMinutes = minutes.padStart(2, '0');
             const formattedTime = `${formattedHours}:${formattedMinutes}`;
             timeSelect.innerHTML += `<button class="time-btn" aria-pressed="false" data-time="${slotMinutes}">${formattedTime}</button>`;
+            updateTimeTrackButtons();
         });
     }
+    
+    function updateTimeTrackButtons() {
+        const hasOverflow = timeSelect.scrollWidth > timeSelect.clientWidth;
+        const timeTrackBtns = document.querySelectorAll('.time-track-btn');
+
+        timeTrackBtns.forEach((btn) => {
+            btn.style.display = hasOverflow ? '' : 'none';
+        });
+    };
+    window.addEventListener('resize', updateTimeTrackButtons);
 };
 
 
