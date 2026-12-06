@@ -171,7 +171,7 @@ button:hover, #header-btns .signup-btn:hover a {
 
 /* Log in pop-up */
 
-#blur-overlay {
+#blur-overlay, #confirm-blur-overlay {
     width: 100%;
     height: 100%;
     position: fixed;
@@ -365,6 +365,7 @@ button:hover, #header-btns .signup-btn:hover a {
     font-family: var(--font-heading);
     height: 50px;
     align-items: flex-end;
+    text-align: center;
     display: flex;
     justify-self: center;
     font-size: 1.1rem;
@@ -696,7 +697,7 @@ blockquote i {
     padding: 0;
     margin: 0 auto;
     line-height: 1.4;
-    text-align: start;
+    text-align: center;
 }
 
 form label {
@@ -743,6 +744,15 @@ form button:hover, #new-message:hover {
     flex-direction: column;
     text-align: center;
     display: none;
+}
+
+#alert {
+    font-size: 14px;
+    text-align: center;
+    margin-top: 10px !important;
+    background-color: var(--secondary-color);
+    border-radius: 5px;
+    border: 1px solid var(--select-color);
 }
 
 #new-message {
@@ -944,8 +954,16 @@ form button:hover, #new-message:hover {
     overflow-anchor: none;
 }
 
+#confirm-blur-overlay {
+    flex-direction: column;
+}
+
 #confirmation-box {
     display: none;
+}
+
+#confirm-close {
+    padding: 0;
 }
 
 #service-card-array {
@@ -1236,7 +1254,7 @@ form button:hover, #new-message:hover {
 #reset-bookings {
     display: block;
     margin: 0 auto;
-    margin-top: 40px;
+    margin-top: 20px;
     background-color: var(--text-main);
     color: var(--primary-color);
     border-radius: 5px;

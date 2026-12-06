@@ -66,6 +66,7 @@ if (contactPage) {
         contactForm.style.display = 'none';
         contactInfo.style.display = 'none';
         submitDone.style.display = 'flex';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         newMessageBtn.focus();
         e.preventDefault();
     });
@@ -791,22 +792,26 @@ if (bookingPage) {
                 renderServiceTimes(selectedDuration, selectedDayOffset);
             }
             const confirmationBox = document.getElementById('confirmation-box');
-            confirmationBox.innerHTML = `<div id="summary-card">
-                <div id="summary-top">
-                    <h2>Booking Confirmed</h2>
-                    <div class="alert">
-                        <p>Portfolio Project</p>
-                        <p>No real booking has been made</p>
+            confirmationBox.innerHTML = `<div id="confirm-blur-overlay">
+                <div id="summary-card">
+                    <div id="summary-top">
+                        <div class="tooltip">
+                            <button type="button" id="confirm-close" aria-label="Close confirmation popup"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span class="tooltip-text" aria-hidden="true">Close</span></button>
+                        </div>
+                        <h2>Booking Confirmed</h2>
+                        <div class="alert">
+                            <p>Portfolio Project</p>
+                            <p>No real booking has been made</p>
+                        </div>
+                    </div>
+                    <img id="confirm-img" src="./resources/images/happy.png" alt="Booking confirmed">
+                    <a href="account.html">Check out your bookings here</a>
+                    <div class="tooltip">
+                        <a href="account.html" aria-label="View your bookings"><i id="calender-i" class="fa-solid fa-calendar-check" aria-hidden="true"></i><span class="tooltip-text" aria-hidden="true">View Bookings</span></a>
                     </div>
                 </div>
-                <img id="confirm-img" src="./resources/images/happy.png" alt="Booking confirmed">
-                <a href="account.html">Check out your bookings here</a>
-                <div class="tooltip">
-                    <a href="account.html" aria-label="View your bookings"><i id="calender-i" class="fa-solid fa-calendar-check" aria-hidden="true"></i><span class="tooltip-text" aria-hidden="true">View Bookings</span></a>
-                </div>
-            </div>
-            
-            <button id="reset-bookings">Make a new booking</button>`
+                <button id="reset-bookings">Make a new booking</button>
+            </div>`
             initTooltips(confirmationBox);
             document.querySelectorAll('.selected').forEach((btn) => {
                 btn.classList.remove('selected');
@@ -815,49 +820,72 @@ if (bookingPage) {
                 }
             });
 
+            const confirmOverlay = document.getElementById('confirm-blur-overlay');
             serviceDateOptions.classList.add('hidden');
             serviceTimeOptions.classList.add('hidden');
             serviceDateOptions.style.display = 'none';
-            serviceCard.style.display = 'none';
             summary.style.display = 'none';
-            stepOne.style.display = 'none';
             serviceTimeOptions.style.display = 'none';
             serviceDateOptions.classList.remove('hidden');
             serviceTimeOptions.classList.remove('hidden');
+            confirmOverlay.style.display = 'flex';
             confirmationBox.style.display = 'block';
-            confirmationBox.scrollIntoView({ behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             pendingBooking = null;
             const resetBookingsBtn = document.getElementById('reset-bookings');
             resetBookingsBtn.addEventListener('click', (e) => {
                 confirmationBox.style.display = 'none';
                 renderServiceCards();
             });
+
+            document.addEventListener('click', (e) => {
+                if (e.target === confirmOverlay) {
+                    closeConfirmPopup();
+                }
+            });
+
+            function closeConfirmPopup() {
+                confirmationBox.style.display = 'none';
+                confirmOverlay.style.display = 'none';
+                if (lastFocusedElement) {
+                    lastFocusedElement.focus();
+                    lastFocusedElement = null;
+                }
+                
+            };
+
+            const closeConfirmBtn = document.getElementById('confirm-close');
+            closeConfirmBtn.addEventListener('click', (e) => {
+                closeConfirmPopup();
+            });
+
+        });
+    
+    
+        const nextDateBtn = document.getElementById('next-dates');
+        const prevDateBtn = document.getElementById('prev-dates');
+        const nextTimeBtn = document.getElementById('next-times');
+        const prevTimeBtn = document.getElementById('prev-times');
+
+        nextDateBtn.addEventListener('click', (e) => {
+            dateSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
         });
 
-    });
-    const nextDateBtn = document.getElementById('next-dates');
-    const prevDateBtn = document.getElementById('prev-dates');
-    const nextTimeBtn = document.getElementById('next-times');
-    const prevTimeBtn = document.getElementById('prev-times');
+        prevDateBtn.addEventListener('click', (e) => {
+            dateSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
+        });
 
-    nextDateBtn.addEventListener('click', (e) => {
-        dateSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
-    });
+        nextTimeBtn.addEventListener('click', (e) => {
+            timeSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
+        });
 
-    prevDateBtn.addEventListener('click', (e) => {
-        dateSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
-    });
+        prevTimeBtn.addEventListener('click', (e) => {
+            timeSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
+        });
+    
 
-    nextTimeBtn.addEventListener('click', (e) => {
-        timeSelect.scrollBy({ left: dateSelect.clientWidth * 0.7, behavior: 'smooth' });
-    });
-
-    prevTimeBtn.addEventListener('click', (e) => {
-        timeSelect.scrollBy({ left: -dateSelect.clientWidth * 0.7, behavior: 'smooth' });
-    });
-
-
-};
+    }
+)};
  
 
 
