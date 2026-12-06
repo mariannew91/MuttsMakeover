@@ -944,6 +944,10 @@ form button:hover, #new-message:hover {
     overflow-anchor: none;
 }
 
+#confirmation-box {
+    display: none;
+}
+
 #service-card-array {
     display: flex;
     flex-direction: row;
@@ -1230,7 +1234,7 @@ form button:hover, #new-message:hover {
 }
 
 #reset-bookings {
-    display: none;
+    display: block;
     margin: 0 auto;
     margin-top: 40px;
     background-color: var(--text-main);

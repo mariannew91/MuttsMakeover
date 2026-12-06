@@ -549,12 +549,10 @@ const existingBookings = [
 
 const serviceCard = document.getElementById('service-card-array');
 const stepOne = document.getElementById('booking-step-one');
-const resetBookingsBtn = document.getElementById('reset-bookings');
 
 function renderServiceCards() {
     stepOne.style.display = 'block';
     serviceCard.style.display = 'flex';
-    resetBookingsBtn.style.display = 'none';
     serviceCard.innerHTML = '';
     serviceData.forEach((service) => {
         serviceCard.innerHTML += `
@@ -792,8 +790,8 @@ if (bookingPage) {
             if (selectedDuration !== null && selectedDayOffset !== null) {
                 renderServiceTimes(selectedDuration, selectedDayOffset);
             }
-            resetBookingsBtn.style.display = 'block';
-            summary.innerHTML = `<div id="summary-card">
+            const confirmationBox = document.getElementById('confirmation-box');
+            confirmationBox.innerHTML = `<div id="summary-card">
                 <div id="summary-top">
                     <h2>Booking Confirmed</h2>
                     <div class="alert">
@@ -806,30 +804,36 @@ if (bookingPage) {
                 <div class="tooltip">
                     <a href="account.html" aria-label="View your bookings"><i id="calender-i" class="fa-solid fa-calendar-check" aria-hidden="true"></i><span class="tooltip-text" aria-hidden="true">View Bookings</span></a>
                 </div>
-            </div>`
-            initTooltips(summary);
+            </div>
+            
+            <button id="reset-bookings">Make a new booking</button>`
+            initTooltips(confirmationBox);
             document.querySelectorAll('.selected').forEach((btn) => {
                 btn.classList.remove('selected');
                 if (btn.hasAttribute('aria-pressed')) {
                     btn.setAttribute('aria-pressed', 'false');
                 }
             });
+
             serviceDateOptions.classList.add('hidden');
             serviceTimeOptions.classList.add('hidden');
-            setTimeout(() => {
-                serviceDateOptions.style.display = 'none';
-                serviceCard.style.display = 'none';
-                stepOne.style.display = 'none';
-                serviceTimeOptions.style.display = 'none';
-                serviceDateOptions.classList.remove('hidden');
-                serviceTimeOptions.classList.remove('hidden');
-                pendingBooking = null;
-            }, 120);
-        });
-        resetBookingsBtn.addEventListener('click', (e) => {
+            serviceDateOptions.style.display = 'none';
+            serviceCard.style.display = 'none';
             summary.style.display = 'none';
-            renderServiceCards();
+            stepOne.style.display = 'none';
+            serviceTimeOptions.style.display = 'none';
+            serviceDateOptions.classList.remove('hidden');
+            serviceTimeOptions.classList.remove('hidden');
+            confirmationBox.style.display = 'block';
+            confirmationBox.scrollIntoView({ behavior: 'smooth' });
+            pendingBooking = null;
+            const resetBookingsBtn = document.getElementById('reset-bookings');
+            resetBookingsBtn.addEventListener('click', (e) => {
+                confirmationBox.style.display = 'none';
+                renderServiceCards();
+            });
         });
+
     });
     const nextDateBtn = document.getElementById('next-dates');
     const prevDateBtn = document.getElementById('prev-dates');
